@@ -243,7 +243,7 @@ details.more summary{color:var(--acc)}
 <div class="sug" id="sug" hidden></div>
 <div class="row"><div><label>收入 / 支出</label><select id="ft"><option value="out">支出</option><option value="in">收入</option><option value="tr">转账</option></select></div>
 <div><label id="falbl">账户</label><select id="fa"><option value="cash">cash</option><option value="tng">tng</option><option value="rhb">rhb</option></select></div>
-<div><label>金额</label><input id="fm" type="number" inputmode="decimal" step="0.01" placeholder="0.00"></div></div>
+<div><label>金额</label><input id="fm" type="text" inputmode="decimal" enterkeyhint="done" placeholder="0.00" autocomplete="off"></div></div>
 <div id="trbox" hidden><label>转入账户（钱转到哪里）</label><select id="fa2"><option value="cash">cash</option><option value="tng" selected>tng</option><option value="rhb">rhb</option></select><div class="st">选“转账”后，只要记一次，会自动一笔转出、一笔转入，分类固定为“转账”，不计入收入和支出。</div></div>
 <div class="row" style="margin-top:12px"><button class="btn" id="save">添加</button><button class="btn sec" id="cancel" hidden>取消修改</button></div>
 <div style="margin-top:10px"><button class="btn sm sec" id="saveq" type="button">⭐ 存为快捷项目</button></div>
@@ -308,6 +308,7 @@ details.more summary{color:var(--acc)}
 <div class="card">
 <label>顶部小字（可不填）</label><input id="wmin" placeholder="例如：你的名字" maxlength="20" autocomplete="off">
 <div class="st">显示在右上角云朵的左边。</div>
+</div>
 </div>
 <div class="sech">云端同步（Google Drive）</div>
 <div class="card">
@@ -685,6 +686,32 @@ $('#qrfile').addEventListener('change',function(){
   img.src=url;
 });
 
+/* ---------- 金额栏：可以直接写算式，按 Enter 就记账（7/3 → 2.33） ---------- */
+var OPRE=/[+\-*\/×÷xX]/;
+function calc(str){
+  var t=String(str==null?'':str).replace(/,/g,'').replace(/[×xX]/g,'*').replace(/÷/g,'/').replace(/\s+/g,'');
+  if(!t||/[^0-9.+\-*\/()]/.test(t))return NaN;
+  var p=0;
+  function num(){var m=/^(\d+\.?\d*|\.\d+)/.exec(t.slice(p));if(!m)return NaN;p+=m[0].length;return parseFloat(m[0])}
+  function fac(){if(t[p]==='-'){p++;return -fac()}if(t[p]==='('){p++;var v=expr();if(t[p]!==')')return NaN;p++;return v}return num()}
+  function term(){var v=fac();while(p<t.length&&(t[p]==='*'||t[p]==='/')){var o=t[p++],r=fac();v=o==='*'?v*r:v/r}return v}
+  function expr(){var v=term();while(p<t.length&&(t[p]==='+'||t[p]==='-')){var o=t[p++],r=term();v=o==='+'?v+r:v-r}return v}
+  var v=expr();
+  if(p!==t.length||!isFinite(v))return NaN;
+  return Math.round(v*100)/100;
+}
+function hasExpr(v){return OPRE.test(String(v).replace(/^-/,''))||/[()]/.test(v)}
+(function(){
+  var fm=$('#fm');
+  fm.addEventListener('input',function(){var v=fm.value.replace(/[^0-9.+\-*\/×÷xX(), ]/g,'');if(v!==fm.value)fm.value=v});
+  fm.addEventListener('blur',function(){
+    if(hasExpr(fm.value)){var r=calc(fm.value);if(!isNaN(r))fm.value=r>0?r.toFixed(2):''}
+  });
+  fm.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.keyCode===13){e.preventDefault();fm.blur();save()}
+  });
+})();
+
 /* ---------- 在明细里直接修改一笔 ---------- */
 function openEdit(id){
   var e=S.entries.filter(function(x){return x.id===id})[0];if(!e)return;
@@ -1043,7 +1070,7 @@ function useQuick(id){
   });
 }
 function saveQuick(){
-  var n=$('#fn').value.trim(),m=parseFloat($('#fm').value)||0,t=$('#ft').value,msg=$('#msg');
+  var n=$('#fn').value.trim(),m=calc($('#fm').value)||0,t=$('#ft').value,msg=$('#msg');
   if(t==='tr'){msg.textContent='转账暂时不能存成快捷项目';return}
   if(!n){msg.textContent='先在“详细”里写一个名字（比如：饭+蛋），再点“存为快捷项目”';$('#fn').focus();return}
   S.quick=quickList().concat([{id:'q'+uid(),n:n,c:$('#fc').value,a:$('#fa').value,t:t,m:Math.round(m*100)/100}]);S.quickU=Date.now();
@@ -1201,7 +1228,7 @@ function setFormDefaults(){ // 默认：支出 / tng / 食物
 }
 function resetForm(){editId=null;$('#fn').value='';$('#fm').value='';$('#save').textContent='添加';$('#cancel').hidden=true;REMFILL=null;SUG=[];if($('#sug')){$('#sug').hidden=true;$('#sug').innerHTML=''}setFormDefaults()}
 function save(){
-  var m=parseFloat($('#fm').value);
+  var m=calc($('#fm').value);
   if(!$('#fd').value||!(m>0)){$('#msg').textContent='请填写日期和大于 0 的金额';return}
   if($('#ft').value==='tr'){
     if(editId){$('#msg').textContent='修改已有记录时不能选“转账”，请先取消修改';return}
@@ -1337,12 +1364,21 @@ function refreshChip(){
   else t=SY.dirty?'☁️ 待同步':'☁️ 已同步';
   c.textContent=t;renderSyncUI();
 }
+function embeddedHint(){
+  var ua=navigator.userAgent||'';
+  if(/; wv\)|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|Line\/|Telegram|WhatsApp|TikTok|musical_ly|Snapchat/i.test(ua)||(/iPhone|iPad|iPod/.test(ua)&&!/Safari/.test(ua)))
+    return '⚠️ 你现在好像是在聊天软件或别的应用里面打开的。Google 不允许在这里登录，会显示“禁止访问”。请复制网址，用手机自带的浏览器（Chrome 或 Safari）打开，再点“连接并同步”。';
+  if(navigator.standalone===true)
+    return '⚠️ iPhone 主屏幕里的应用有时候不能弹出 Google 登录。如果显示“禁止访问”，请先在 Safari 里打开网址，再点“连接并同步”。';
+  return '';
+}
 function renderSyncUI(){
   var el=$('#syline');if(!el)return;
   var line=!SY.cid?'还没连接。按说明建好 Google 客户端 ID，粘贴在下面。':
     !SY.connected?'已填写客户端 ID，点“连接并同步”登录 Google。':
     '已连接 Google Drive'+(SY.last?'，上次同步 '+fmtTime(SY.last):'')+(SY.dirty?'；有记录等待同步':'');
   if(syMsg)line+='\n'+syMsg;
+  var eh=embeddedHint();if(eh)line+='\n'+eh;
   el.textContent=line;
   var ci=$('#cid');if(ci&&document.activeElement!==ci)ci.value=SY.cid||'';
   var al=$('#autologin');if(al)al.textContent='自动登录：'+(SY.autoLogin?'开':'关');

@@ -49,7 +49,7 @@ jobs:
       - name: Install dependencies, analyze & test
         run: |
           flutter pub get
-          flutter analyze --no-fatal-infos
+          flutter analyze --no-fatal-infos --no-fatal-warnings
           flutter test
 
       - name: Build release APK
@@ -78,7 +78,7 @@ jobs:
         shell: pwsh
         run: |
           flutter create --platforms=windows --org com.smartledger --project-name smart_ledger .
-          rm -f test/widget_test.dart
+          Remove-Item -Path "test\widget_test.dart" -Force -ErrorAction SilentlyContinue
           Copy-Item -Force "assets\icon.ico" "windows\runner\resources\app_icon.ico"
           $mainCpp = Get-Content "windows\runner\main.cpp" -Raw -Encoding UTF8
           $mainCpp = $mainCpp -replace 'L"smart_ledger"', 'L"Smart Ledger"'

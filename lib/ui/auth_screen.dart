@@ -15,6 +15,7 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> {
   bool _isReg = false;
   bool _busy = false;
+  bool _remember = false;
   String _msg = '';
   bool _msgErr = false;
   List<AccountInfo> _localAccounts = [];
@@ -47,6 +48,12 @@ class _AuthScreenState extends State<AuthScreen> {
         _isReg = true;
       }
     });
+    final saved = await AuthStorage.remembered();
+    if (saved == null || !mounted || !accts.any((a) => a.username == saved[0])) return;
+    _userCtrl.text = saved[0];
+    _passCtrl.text = saved[1];
+    setState(() => _remember = true);
+    await _submit();
   }
 
   @override
@@ -121,6 +128,11 @@ class _AuthScreenState extends State<AuthScreen> {
           password: p,
           wdConfig: wdCfg,
         );
+      }
+      if (_remember) {
+        await AuthStorage.remember(res.account.username, p);
+      } else {
+        await AuthStorage.forget();
       }
       await widget.ctrl.enterAccount(res);
     } catch (e) {
@@ -345,6 +357,14 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                             ],
                             const SizedBox(height: 12),
+                            CheckboxListTile(
+                              value: _remember,
+                              onChanged: (v) => setState(() => _remember = v ?? false),
+                              title: const Text('记住密码，下次自动登录', style: TextStyle(fontSize: 13)),
+                              controlAffinity: ListTileControlAffinity.leading,
+                              contentPadding: EdgeInsets.zero,
+                              dense: true,
+                            ),
                             ElevatedButton(
                               onPressed: _busy ? null : _submit,
                               child: Text(_busy ? '处理中…' : (_isReg ? '注册并开始记账' : '登录并打开账本')),

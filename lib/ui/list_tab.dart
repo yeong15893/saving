@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/ledger_models.dart';
 import '../state/ledger_controller.dart';
 import '../widgets/ledger_widgets.dart';
+import 'icons.dart';
 import 'theme.dart';
 
 class ListTab extends StatefulWidget {
@@ -271,7 +272,7 @@ class _ListTabState extends State<ListTab> {
     final days = grouped.keys.toList();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
+      padding: pagePadding(context, 28),
       children: [
         TextField(
           controller: _searchCtrl,
@@ -297,7 +298,7 @@ class _ListTabState extends State<ListTab> {
               ...s.allCats.map((cat) => Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: ChoiceChip(
-                      label: Text('${s.catEmoji(cat)} $cat'),
+                      label: Row(mainAxisSize: MainAxisSize.min, children: [CatIcon(s.catEmoji(cat), size: 13), const SizedBox(width: 4), Text(cat)]),
                       selected: _cat == cat,
                       onSelected: (_) => setState(() => _cat = cat),
                     ),
@@ -444,7 +445,7 @@ class _ListTabState extends State<ListTab> {
                                       height: 36,
                                       decoration: BoxDecoration(color: col.withOpacity(0.18), shape: BoxShape.circle),
                                       alignment: Alignment.center,
-                                      child: Text(s.catEmoji(e.c), style: const TextStyle(fontSize: 17)),
+                                      child: CatIcon(s.catEmoji(e.c), size: 17),
                                     ),
                                     const SizedBox(width: 11),
                                     Expanded(

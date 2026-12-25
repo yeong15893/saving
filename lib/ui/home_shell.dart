@@ -131,10 +131,7 @@ class _HomeShellState extends State<HomeShell> {
 
     final bodyContent = Center(
       key: _bodyKey,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 820),
-        child: IndexedStack(index: _tab, children: pages),
-      ),
+      child: IndexedStack(index: _tab, children: pages),
     );
 
     var pos = NavPrefs.instance.position;

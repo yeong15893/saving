@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/ledger_models.dart';
 import '../state/ledger_controller.dart';
 import '../widgets/ledger_widgets.dart';
+import 'icons.dart';
 import 'theme.dart';
 
 class AddTab extends StatefulWidget {
@@ -294,7 +295,7 @@ class _AddTabState extends State<AddTab> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
+      padding: pagePadding(context, 28),
       children: [
         // Pending reminders
         for (final pr in pending)
@@ -485,7 +486,7 @@ class _AddTabState extends State<AddTab> {
                           decoration: const InputDecoration(labelText: '分类'),
                           dropdownColor: AppColors.card2,
                           items: cats
-                              .map((x) => DropdownMenuItem(value: x, child: Text('${s.catEmoji(x)} $x')))
+                              .map((x) => DropdownMenuItem(value: x, child: Row(mainAxisSize: MainAxisSize.min, children: [CatIcon(s.catEmoji(x), size: 14), const SizedBox(width: 6), Text(x)])))
                               .toList(),
                           onChanged: (v) => setState(() => _cat = v),
                         ),

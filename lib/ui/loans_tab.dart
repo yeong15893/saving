@@ -326,7 +326,7 @@ class _LoansTabState extends State<LoansTab> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
+      padding: pagePadding(context, 28),
       children: [
         Card(
           child: Padding(

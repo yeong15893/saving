@@ -189,11 +189,23 @@ class WebDavService {
     }
   }
 
+  // 坚果云偶尔会中途断开连接，自动再试两次
+  static Future<http.Response> _sendRetry(String method, Uri uri, Map<String, String> headers, {String? body}) async {
+    for (var i = 0;; i++) {
+      try {
+        return await _send(method, uri, headers, body: body);
+      } catch (_) {
+        if (i >= 2) rethrow;
+        await Future<void>.delayed(Duration(seconds: 2 * (i + 1)));
+      }
+    }
+  }
+
   static Future<Map<String, dynamic>?> download(WebDavConfig cfg, String accountId) async {
     final dirUrl = normalizeDirUrl(cfg.url);
     if (dirUrl.isEmpty || cfg.user.trim().isEmpty || cfg.pass.isEmpty) throw Exception('NO_CFG');
     final fileUrl = '$dirUrl${CryptoService.cloudFileNameFor(accountId)}';
-    final resp = await _send('GET', Uri.parse(fileUrl), _authHeaders(cfg));
+    final resp = await _sendRetry('GET', Uri.parse(fileUrl), _authHeaders(cfg));
     if (resp.statusCode == 404) return null;
     if (resp.statusCode == 401) throw Exception('HTTP_401');
     if (resp.statusCode == 403) throw Exception('HTTP_403');
@@ -215,10 +227,10 @@ class WebDavService {
     final body = jsonEncode(data);
     final fileUrl = '$dirUrl${CryptoService.cloudFileNameFor(accountId)}';
     final headers = _authHeaders(cfg, {'Content-Type': 'application/json; charset=UTF-8'});
-    var resp = await _send('PUT', Uri.parse(fileUrl), headers, body: body);
+    var resp = await _sendRetry('PUT', Uri.parse(fileUrl), headers, body: body);
     if (resp.statusCode == 404 || resp.statusCode == 409) {
       await ensureDir(cfg);
-      resp = await _send('PUT', Uri.parse(fileUrl), headers, body: body);
+      resp = await _sendRetry('PUT', Uri.parse(fileUrl), headers, body: body);
     }
     if (resp.statusCode == 401) throw Exception('HTTP_401');
     if (resp.statusCode == 403) throw Exception('HTTP_403');

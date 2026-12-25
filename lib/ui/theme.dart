@@ -93,3 +93,10 @@ ThemeData buildAppTheme() {
     dividerTheme: const DividerThemeData(color: AppColors.line, thickness: 1, space: 1),
   );
 }
+
+// 左右留白放在滚动区域里面，鼠标在两边也能滚轮滚动
+EdgeInsets pagePadding(BuildContext context, double bottom) {
+  final side = (MediaQuery.of(context).size.width - 900) / 2;
+  final h = side > 14 ? side : 14.0;
+  return EdgeInsets.fromLTRB(h, 8, h, bottom);
+}

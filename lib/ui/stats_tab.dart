@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/ledger_models.dart';
 import '../state/ledger_controller.dart';
 import '../widgets/ledger_widgets.dart';
+import 'icons.dart';
 import 'theme.dart';
 
 class StatsTab extends StatefulWidget {
@@ -105,7 +106,7 @@ class _StatsTabState extends State<StatsTab> {
     final catList = byCat.keys.toList()..sort((a, b) => byCat[b]!.compareTo(byCat[a]!));
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
+      padding: pagePadding(context, 28),
       children: [
         Row(
           children: [
@@ -352,7 +353,7 @@ class _StatsTabState extends State<StatsTab> {
                                   height: 28,
                                   decoration: BoxDecoration(color: col.withOpacity(0.18), shape: BoxShape.circle),
                                   alignment: Alignment.center,
-                                  child: Text(s.catEmoji(cat), style: const TextStyle(fontSize: 14)),
+                                  child: CatIcon(s.catEmoji(cat), size: 14),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(child: Text(cat)),

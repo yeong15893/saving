@@ -10,6 +10,7 @@ import '../services/webdav_service.dart';
 import '../state/ledger_controller.dart';
 import '../widgets/ledger_widgets.dart';
 import 'nav_bar.dart';
+import 'icons.dart';
 import 'theme.dart';
 
 class SettingsTab extends StatefulWidget {
@@ -138,6 +139,11 @@ class _SettingsTabState extends State<SettingsTab> {
         }
       }
       s.open.remove(old);
+      final icon = s.cs.remove('acct:$old');
+      if (icon != null) {
+        s.cs['acct:$name'] = icon;
+        s.catsU = now;
+      }
       final qr = s.qr[old];
       if (qr != null) {
         s.qr[name] = QrData(d: qr.d, u: now);
@@ -151,7 +157,7 @@ class _SettingsTabState extends State<SettingsTab> {
 
   Future<void> _editCategory(String old) async {
     final s = widget.ctrl.state;
-    final v = await _editDialog('编辑分类', ['分类名称', '图标（一个 emoji）'], [old, s.catEmoji(old)]);
+    final v = await _editDialog('编辑分类', ['分类名称', '图标（一个 emoji）'], [old, s.catEmoji(old).contains(':') ? '' : s.catEmoji(old)]);
     if (v == null || v[0].isEmpty) return;
     final name = v[0];
     final icon = v[1].isEmpty ? s.catEmoji(old) : v[1];
@@ -200,6 +206,69 @@ class _SettingsTabState extends State<SettingsTab> {
     q.m = amount > 0 ? amount : 0;
     widget.ctrl.state.quickU = DateTime.now().millisecondsSinceEpoch;
     await widget.ctrl.commit();
+  }
+
+  Future<void> _setIcon(String key, String label) async {
+    final v = await pickIcon(context);
+    if (v == null) return;
+    final s = widget.ctrl.state;
+    s.cs[key] = [v, s.catColorValue(label)];
+    s.catsU = DateTime.now().millisecondsSinceEpoch;
+    await widget.ctrl.commit();
+  }
+
+  static const _groups = <String, List<String>>{
+    '账号与同步': ['当前账号', '云端同步'],
+    '账户、分类、快捷项目': ['账户管理', '分类管理', '快捷项目'],
+    '外观与预算': ['导航栏', '个性化与预算'],
+    '周期提醒': ['周期提醒'],
+    '数据与最近删除': ['数据管理', '最近删除'],
+  };
+  String? _page;
+
+  Widget _grouped(List<Widget> all) {
+    if (_page == null) {
+      return ListView(
+        padding: pagePadding(context, 36),
+        children: [
+          for (final g in _groups.keys)
+            Card(
+              child: ListTile(
+                title: Text(g),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => setState(() => _page = g),
+              ),
+            ),
+        ],
+      );
+    }
+    var show = false;
+    final items = <Widget>[];
+    for (final w in all) {
+      if (w is SectionHeader) show = _groups[_page]!.any((t) => w.text.startsWith(t));
+      if (show) items.add(w);
+    }
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _page = null);
+      },
+      child: ListView(
+        key: ValueKey(_page),
+        padding: pagePadding(context, 36),
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => setState(() => _page = null),
+              icon: const Icon(Icons.arrow_back),
+              label: Text(_page!),
+            ),
+          ),
+          ...items,
+        ],
+      ),
+    );
   }
 
   Future<void> _importJson() async {
@@ -544,9 +613,7 @@ class _SettingsTabState extends State<SettingsTab> {
         ? '还没配置 WebDAV 同步。原生软件直连网盘，没有浏览器跨域限制！'
         : '已配置 WebDAV${c.wd.last > 0 ? ' · 上次同步 ${fmtTimeShort(c.wd.last)}' : ' · 尚未同步'}${c.wd.dirty ? ' · 有本地改动待同步' : ''}';
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 36),
-      children: [
+    return _grouped([
         const SectionHeader('当前账号'),
         Card(
           child: Padding(
@@ -751,7 +818,7 @@ class _SettingsTabState extends State<SettingsTab> {
                         contentPadding: EdgeInsets.zero,
                         leading: CircleAvatar(
                           backgroundColor: Color(s.catColorValue(q.c)).withOpacity(0.2),
-                          child: Text(s.catEmoji(q.c)),
+                          child: CatIcon(s.catEmoji(q.c)),
                         ),
                         title: Text(q.n),
                         subtitle: Text('${q.c} · ${q.a} · ${q.m > 0 ? '${q.t == 'in' ? '+' : '−'}${c.cur} ${fmtAmt(q.m)}' : '不固定金额'}',
@@ -783,7 +850,10 @@ class _SettingsTabState extends State<SettingsTab> {
                   final hasQr = s.qrOf(a).isNotEmpty;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const CircleAvatar(backgroundColor: Color(0x3054A0FF), child: Text('💳')),
+                    leading: GestureDetector(
+                      onTap: () => _setIcon('acct:$a', a),
+                      child: CircleAvatar(backgroundColor: const Color(0x3054A0FF), child: CatIcon(s.cs['acct:$a']?[0]?.toString() ?? '💳')),
+                    ),
                     title: Text(a),
                     subtitle: Text('$cnt 笔${op != 0 ? ' · 期初 ${c.cur} ${fmtMoney(op)}' : ''}',
                         style: const TextStyle(color: AppColors.mut, fontSize: 12)),
@@ -886,7 +956,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     contentPadding: EdgeInsets.zero,
                     leading: CircleAvatar(
                       backgroundColor: Color(s.catColorValue(cat)).withOpacity(0.2),
-                      child: Text(s.catEmoji(cat)),
+                      child: GestureDetector(onTap: () => _setIcon(cat, cat), child: CatIcon(s.catEmoji(cat))),
                     ),
                     title: Text(cat),
                     subtitle: Text('$cnt 笔', style: const TextStyle(color: AppColors.mut, fontSize: 12)),
@@ -1142,7 +1212,6 @@ class _SettingsTabState extends State<SettingsTab> {
             ),
           ),
         ),
-      ],
-    );
+    ]);
   }
 }

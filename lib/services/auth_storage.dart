@@ -101,6 +101,25 @@ class AuthStorage {
     await sp.setString(_lastKey, u.trim().toLowerCase());
   }
 
+  static const String _rememberKey = 'ledger_remember_v1';
+
+  /// 记住密码：只在用户勾选时保存在本机。
+  static Future<void> remember(String username, String password) async {
+    final sp = await SharedPreferences.getInstance();
+    await sp.setStringList(_rememberKey, [username, password]);
+  }
+
+  static Future<void> forget() async {
+    final sp = await SharedPreferences.getInstance();
+    await sp.remove(_rememberKey);
+  }
+
+  static Future<List<String>?> remembered() async {
+    final sp = await SharedPreferences.getInstance();
+    final v = sp.getStringList(_rememberKey);
+    return v != null && v.length == 2 ? v : null;
+  }
+
   static Future<LedgerState> loadLedger(String accountId) async {
     final f = await _dataFile(accountId);
     if (!await f.exists()) return LedgerState();

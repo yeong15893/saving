@@ -41,7 +41,7 @@ class _LoansTabState extends State<LoansTab> {
       id: genUid(),
       ts: now,
       u: now,
-      d: date,
+      d: normDate(date),
       c: '借还款',
       n: n,
       t: t,
@@ -122,7 +122,11 @@ class _LoansTabState extends State<LoansTab> {
     final accts = c.state.allAccts;
     final amtC = TextEditingController(text: kind == 'r' ? fmtAmt(left) : '');
     final dateC = TextEditingController(text: ymd(DateTime.now()));
+    // 默认用当初借出/借入的那个账户
     var acct = accts.first;
+    for (final e in c.state.entries) {
+      if (e.l == l.id && e.lk == 'p' && accts.contains(e.a)) acct = e.a;
+    }
     final title = kind == 'r'
         ? '${l.dir == 'out' ? '收到还款：' : '我还款给：'}${l.who}'
         : '${l.dir == 'out' ? '再借出给：' : '再向他借入：'}${l.who}';

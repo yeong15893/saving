@@ -40,6 +40,7 @@ class LedgerController extends ChangeNotifier {
   }
 
   void logout() {
+    unawaited(AuthStorage.forget()); // 手动退出后不再自动登录
     _syncTimer?.cancel();
     account = null;
     password = '';
@@ -204,6 +205,7 @@ class LedgerController extends ChangeNotifier {
     final upd = await AuthStorage.changePassword(account!.id, oldPw, newPw);
     account = upd;
     password = newPw;
+    if (await AuthStorage.remembered() != null) await AuthStorage.remember(upd.username, newPw);
     if (wd.isConfigured) {
       wd.dirty = true;
       wd.ver++;

@@ -15,7 +15,8 @@ import 'theme.dart';
 
 class SettingsTab extends StatefulWidget {
   final LedgerController ctrl;
-  const SettingsTab({super.key, required this.ctrl});
+  final bool active;
+  const SettingsTab({super.key, required this.ctrl, this.active = true});
 
   @override
   State<SettingsTab> createState() => _SettingsTabState();
@@ -29,7 +30,6 @@ class _SettingsTabState extends State<SettingsTab> {
   final _newAccOpenCtrl = TextEditingController();
   final _newCatIconCtrl = TextEditingController();
   final _newCatNameCtrl = TextEditingController();
-  final _wmCtrl = TextEditingController();
   String _loadedAcctId = '';
 
   @override
@@ -46,7 +46,6 @@ class _SettingsTabState extends State<SettingsTab> {
     _wdUrlCtrl.text = c.wd.url;
     _wdUserCtrl.text = c.wd.user;
     _wdPassCtrl.text = c.wd.pass;
-    _wmCtrl.text = c.state.wm;
   }
 
   @override
@@ -58,7 +57,6 @@ class _SettingsTabState extends State<SettingsTab> {
     _newAccOpenCtrl.dispose();
     _newCatIconCtrl.dispose();
     _newCatNameCtrl.dispose();
-    _wmCtrl.dispose();
     super.dispose();
   }
 
@@ -218,22 +216,61 @@ class _SettingsTabState extends State<SettingsTab> {
   }
 
   static const _groups = <String, List<String>>{
-    '账号与同步': ['当前账号', '云端同步'],
-    '账户、分类、快捷项目': ['账户管理', '分类管理', '快捷项目'],
-    '外观与预算': ['导航栏', '个性化与预算'],
-    '周期提醒': ['周期提醒'],
-    '数据与最近删除': ['数据管理', '最近删除'],
+    '账号': ['当前账号'],
+    '同步': ['云端同步'],
+    '账户': ['账户管理'],
+    '分类': ['分类管理'],
+    '快捷': ['快捷项目'],
+    '周期': ['周期提醒'],
+    '预算': ['预算'],
+    '外观': ['导航栏', '货币'],
+    '数据': ['数据管理', '最近删除'],
+  };
+  static const _groupIcons = <String, IconData>{
+    '同步': Icons.cloud_sync_outlined,
+    '账户': Icons.account_balance_wallet_outlined,
+    '分类': Icons.category_outlined,
+    '快捷': Icons.bolt_outlined,
+    '周期': Icons.notifications_outlined,
+    '预算': Icons.savings_outlined,
+    '外观': Icons.palette_outlined,
+    '数据': Icons.folder_outlined,
   };
   String? _page;
+
+  @override
+  void didUpdateWidget(covariant SettingsTab old) {
+    super.didUpdateWidget(old);
+    if (!widget.active) _page = null;
+  }
 
   Widget _grouped(List<Widget> all) {
     if (_page == null) {
       return ListView(
         padding: pagePadding(context, 36),
         children: [
-          for (final g in _groups.keys)
+          Card(
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              leading: CircleAvatar(
+                radius: 28,
+                backgroundColor: AppColors.acc,
+                child: Text(
+                  (widget.ctrl.account?.displayName ?? '').isEmpty ? '?' : widget.ctrl.account!.displayName.characters.first,
+                  style: const TextStyle(fontSize: 22, color: Colors.black),
+                ),
+              ),
+              title: Text(widget.ctrl.account?.displayName ?? '', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              subtitle: const Text('账号详情'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => setState(() => _page = '账号'),
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (final g in _groupIcons.keys)
             Card(
               child: ListTile(
+                leading: Icon(_groupIcons[g], color: AppColors.acc),
                 title: Text(g),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => setState(() => _page = g),
@@ -1042,7 +1079,7 @@ class _SettingsTabState extends State<SettingsTab> {
           ),
         ),
 
-        const SectionHeader('个性化与预算'),
+        const SectionHeader('货币'),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -1060,17 +1097,17 @@ class _SettingsTabState extends State<SettingsTab> {
                     await c.commit();
                   },
                 ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _wmCtrl,
-                  decoration: const InputDecoration(labelText: '顶部小字（留空默认显示昵称）'),
-                  onChanged: (v) {
-                    s.wm = v.trim();
-                    s.wmU = DateTime.now().millisecondsSinceEpoch;
-                    c.commit();
-                  },
-                ),
-                const SizedBox(height: 10),
+              ],
+            ),
+          ),
+        ),
+        const SectionHeader('预算'),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 OutlinedButton(
                   onPressed: () async {
                     final tc = TextEditingController(text: s.budgetTotal > 0 ? fmtAmt(s.budgetTotal) : '');

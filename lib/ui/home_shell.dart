@@ -70,7 +70,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget _buildShell(BuildContext context) {
     final wide = MediaQuery.of(context).size.width >= 820;
     final c = widget.ctrl;
-    final wm = c.state.wm.isNotEmpty ? c.state.wm : (c.account?.displayName ?? '');
+    const wm = '杨yeong';
 
     final pages = [
       AddTab(ctrl: c, onGoSettings: () => setState(() => _tab = 4)),
@@ -84,7 +84,7 @@ class _HomeShellState extends State<HomeShell> {
       ),
       StatsTab(ctrl: c, onOpenFilter: _openFilteredList),
       LoansTab(ctrl: c),
-      SettingsTab(ctrl: c),
+      SettingsTab(ctrl: c, active: _tab == 4),
     ];
 
     final appBar = AppBar(

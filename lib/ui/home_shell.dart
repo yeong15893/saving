@@ -3,6 +3,7 @@ import '../state/ledger_controller.dart';
 import 'add_tab.dart';
 import 'list_tab.dart';
 import 'loans_tab.dart';
+import 'nav_bar.dart';
 import 'settings_tab.dart';
 import 'stats_tab.dart';
 import 'theme.dart';
@@ -23,6 +24,14 @@ class _HomeShellState extends State<HomeShell> {
   String? _jumpCat;
   String? _jumpType;
   int _jumpSeq = 0;
+  // 换导航栏位置时保留各页面的状态
+  final _bodyKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    NavPrefs.instance.load();
+  }
 
   static const _titles = ['记账', '明细', '统计', '借还款', '设置'];
 
@@ -55,6 +64,10 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    return AnimatedBuilder(animation: NavPrefs.instance, builder: (context, _) => _buildShell(context));
+  }
+
+  Widget _buildShell(BuildContext context) {
     final wide = MediaQuery.of(context).size.width >= 820;
     final c = widget.ctrl;
     final wm = c.state.wm.isNotEmpty ? c.state.wm : (c.account?.displayName ?? '');
@@ -117,68 +130,29 @@ class _HomeShellState extends State<HomeShell> {
     );
 
     final bodyContent = Center(
+      key: _bodyKey,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 820),
         child: IndexedStack(index: _tab, children: pages),
       ),
     );
 
-    if (wide) {
-      return Scaffold(
-        body: Row(
-          children: [
-            NavigationRail(
-              backgroundColor: const Color(0xFF0E1320),
-              selectedIndex: _tab,
-              onDestinationSelected: (i) => setState(() => _tab = i),
-              labelType: NavigationRailLabelType.all,
-              leading: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.asset('assets/icon.png', width: 40, height: 40),
-                ),
-              ),
-              indicatorColor: AppColors.accSoft,
-              selectedIconTheme: const IconThemeData(color: AppColors.acc),
-              selectedLabelTextStyle: const TextStyle(color: AppColors.acc, fontSize: 12, fontWeight: FontWeight.w600),
-              unselectedLabelTextStyle: const TextStyle(color: AppColors.mut, fontSize: 12),
-              destinations: const [
-                NavigationRailDestination(icon: Icon(Icons.edit_note_rounded), label: Text('记账')),
-                NavigationRailDestination(icon: Icon(Icons.receipt_long_rounded), label: Text('明细')),
-                NavigationRailDestination(icon: Icon(Icons.bar_chart_rounded), label: Text('统计')),
-                NavigationRailDestination(icon: Icon(Icons.swap_horiz_rounded), label: Text('借还款')),
-                NavigationRailDestination(icon: Icon(Icons.settings_rounded), label: Text('设置')),
-              ],
-            ),
-            const VerticalDivider(width: 1, color: AppColors.line),
-            Expanded(
-              child: Scaffold(
-                appBar: appBar,
-                body: bodyContent,
-              ),
-            ),
-          ],
-        ),
-      );
+    var pos = NavPrefs.instance.position;
+    if (pos == 'auto') pos = wide ? 'left' : 'bottom';
+    final side = pos == 'left' || pos == 'right';
+    final nav = DraggableNav(vertical: side, selected: _tab, onSelect: (i) => setState(() => _tab = i));
+
+    if (side) {
+      final main = Expanded(child: Scaffold(appBar: appBar, body: bodyContent));
+      const line = VerticalDivider(width: 1, color: AppColors.line);
+      final rail = SafeArea(left: pos == 'left', right: pos == 'right', child: nav);
+      return Scaffold(body: Row(children: pos == 'left' ? [rail, line, main] : [main, line, rail]));
     }
 
     return Scaffold(
       appBar: appBar,
-      body: bodyContent,
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: const Color(0xF0121726),
-        indicatorColor: AppColors.accSoft,
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.edit_note_rounded), label: '记账'),
-          NavigationDestination(icon: Icon(Icons.receipt_long_rounded), label: '明细'),
-          NavigationDestination(icon: Icon(Icons.bar_chart_rounded), label: '统计'),
-          NavigationDestination(icon: Icon(Icons.swap_horiz_rounded), label: '借还款'),
-          NavigationDestination(icon: Icon(Icons.settings_rounded), label: '设置'),
-        ],
-      ),
+      body: pos == 'top' ? Column(children: [nav, Expanded(child: bodyContent)]) : bodyContent,
+      bottomNavigationBar: pos == 'bottom' ? SafeArea(top: false, child: nav) : null,
     );
   }
 }

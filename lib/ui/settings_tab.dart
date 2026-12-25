@@ -9,6 +9,7 @@ import '../services/crypto_service.dart';
 import '../services/webdav_service.dart';
 import '../state/ledger_controller.dart';
 import '../widgets/ledger_widgets.dart';
+import 'nav_bar.dart';
 import 'theme.dart';
 
 class SettingsTab extends StatefulWidget {
@@ -938,6 +939,35 @@ class _SettingsTabState extends State<SettingsTab> {
                   ),
                 ),
               ],
+            ),
+          ),
+        ),
+
+        const SectionHeader('导航栏'),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: AnimatedBuilder(
+              animation: NavPrefs.instance,
+              builder: (context, _) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DropdownButtonFormField<String>(
+                    key: ValueKey(NavPrefs.instance.position),
+                    value: NavPrefs.instance.position,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: '导航栏位置'),
+                    items: kNavPositions.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
+                    onChanged: (v) {
+                      if (v != null) NavPrefs.instance.setPosition(v);
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  const Text('长按导航栏的图标再拖动，可以换顺序。', style: TextStyle(color: AppColors.mut, fontSize: 12)),
+                  const SizedBox(height: 8),
+                  OutlinedButton(onPressed: NavPrefs.instance.resetOrder, child: const Text('恢复默认顺序')),
+                ],
+              ),
             ),
           ),
         ),

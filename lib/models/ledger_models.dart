@@ -149,6 +149,13 @@ double? evalExpression(String raw) {
   return (res * 100).round() / 100.0;
 }
 
+/// 把 2026-12-6 这类日期补成 2026-12-06，否则排序会乱。
+String normDate(String s) {
+  final m = RegExp(r'^\s*(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\s*$').firstMatch(s);
+  if (m == null) return s;
+  return '${m[1]}-${m[2]!.padLeft(2, '0')}-${m[3]!.padLeft(2, '0')}';
+}
+
 class LedgerEntry {
   String id;
   int ts;
@@ -211,7 +218,7 @@ class LedgerEntry {
       id: (j['id'] ?? genUid()).toString(),
       ts: tsVal,
       u: (j['u'] as num?)?.toInt() ?? tsVal,
-      d: (j['d'] ?? ymd(DateTime.now())).toString(),
+      d: normDate((j['d'] ?? ymd(DateTime.now())).toString()),
       c: cat == '未知' ? '错误' : cat,
       n: (j['n'] ?? '').toString(),
       t: (j['t'] == 'in') ? 'in' : 'out',

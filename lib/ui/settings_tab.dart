@@ -81,6 +81,126 @@ class _SettingsTabState extends State<SettingsTab> {
     await _saveBytes(name, utf8.encode(jsonEncode(c.state.toPayload())), 'json');
   }
 
+  Future<List<String>?> _editDialog(String title, List<String> labels, List<String> values) async {
+    final ctrls = values.map((v) => TextEditingController(text: v)).toList();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < labels.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: TextField(controller: ctrls[i], decoration: InputDecoration(labelText: labels[i])),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('取消')),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('保存')),
+        ],
+      ),
+    );
+    return ok == true ? ctrls.map((x) => x.text.trim()).toList() : null;
+  }
+
+  Future<void> _editAccount(String old) async {
+    final s = widget.ctrl.state;
+    final cur = s.open[old] ?? 0.0;
+    final v = await _editDialog('编辑账户', ['账户名称', '期初余额'], [old, fmtAmt(cur)]);
+    if (v == null || v[0].isEmpty) return;
+    final name = v[0];
+    final op = double.tryParse(v[1].replaceAll(',', '')) ?? cur;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (name != old && s.allAccts.contains(name)) {
+      await alertDialog(context, '已经有这个账户了');
+      return;
+    }
+    s.accts = s.allAccts.map((x) => x == old ? name : x).toList();
+    if (name != old) {
+      for (final e in s.entries) {
+        if (e.a == old) {
+          e.a = name;
+          e.u = now;
+        }
+      }
+      for (final q in s.quick) {
+        if (q.a == old) q.a = name;
+      }
+      s.quickU = now;
+      for (final r in s.rem) {
+        if (r.a == old) {
+          r.a = name;
+          r.u = now;
+        }
+      }
+      s.open.remove(old);
+      final qr = s.qr[old];
+      if (qr != null) {
+        s.qr[name] = QrData(d: qr.d, u: now);
+        s.qr[old] = QrData(d: '', u: now);
+      }
+    }
+    s.open[name] = (op * 100).round() / 100.0;
+    s.accU = now;
+    await widget.ctrl.commit();
+  }
+
+  Future<void> _editCategory(String old) async {
+    final s = widget.ctrl.state;
+    final v = await _editDialog('编辑分类', ['分类名称', '图标（一个 emoji）'], [old, s.catEmoji(old)]);
+    if (v == null || v[0].isEmpty) return;
+    final name = v[0];
+    final icon = v[1].isEmpty ? s.catEmoji(old) : v[1];
+    final color = s.catColorValue(old);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (name != old) {
+      if (s.allCats.contains(name)) {
+        await alertDialog(context, '已经有这个分类了');
+        return;
+      }
+      s.cats = s.cats.map((x) => x == old ? name : x).toList();
+      if (!s.cats.contains(name)) s.cats.add(name);
+      for (final e in s.entries) {
+        if (e.c == old) {
+          e.c = name;
+          e.u = now;
+        }
+      }
+      for (final q in s.quick) {
+        if (q.c == old) q.c = name;
+      }
+      s.quickU = now;
+      for (final r in s.rem) {
+        if (r.c == old) {
+          r.c = name;
+          r.u = now;
+        }
+      }
+      final budget = s.budgetCats.remove(old);
+      if (budget != null) {
+        s.budgetCats[name] = budget;
+        s.budgetU = now;
+      }
+      s.cs.remove(old);
+    }
+    s.cs[name] = [icon, color];
+    s.catsU = now;
+    await widget.ctrl.commit();
+  }
+
+  Future<void> _editQuick(QuickItem q) async {
+    final v = await _editDialog('编辑快捷项目', ['名称', '金额（0 表示不固定）'], [q.n, fmtAmt(q.m)]);
+    if (v == null || v[0].isEmpty) return;
+    final amount = evalExpression(v[1]) ?? q.m;
+    q.n = v[0];
+    q.m = amount > 0 ? amount : 0;
+    widget.ctrl.state.quickU = DateTime.now().millisecondsSinceEpoch;
+    await widget.ctrl.commit();
+  }
+
   Future<void> _importJson() async {
     final res = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['json'], withData: true);
     if (res == null || res.files.isEmpty) return;
@@ -90,7 +210,19 @@ class _SettingsTabState extends State<SettingsTab> {
       final obj = Map<String, dynamic>.from(jsonDecode(content) as Map);
       if (obj['entries'] == null) throw Exception('invalid');
       final n0 = widget.ctrl.state.entries.length;
-      widget.ctrl.state.mergeFrom(obj);
+      final st = widget.ctrl.state;
+      st.mergeFrom(obj);
+      // 手动导入备份时，把本机还是 0 的期初余额补上
+      final open = obj['open'];
+      if (open is Map) {
+        open.forEach((k, v) {
+          final name = k.toString();
+          if (v is num && v != 0 && (st.open[name] ?? 0) == 0) {
+            st.open[name] = v.toDouble();
+            st.accU = DateTime.now().millisecondsSinceEpoch;
+          }
+        });
+      }
       await widget.ctrl.commit();
       await alertDialog(context, '导入完成：现在共 ${widget.ctrl.state.entries.length} 笔（原来 $n0 笔）');
     } catch (_) {
@@ -623,6 +755,7 @@ class _SettingsTabState extends State<SettingsTab> {
                         title: Text(q.n),
                         subtitle: Text('${q.c} · ${q.a} · ${q.m > 0 ? '${q.t == 'in' ? '+' : '−'}${c.cur} ${fmtAmt(q.m)}' : '不固定金额'}',
                             style: const TextStyle(color: AppColors.mut, fontSize: 12)),
+                        onTap: () => _editQuick(q),
                         trailing: IconButton(
                           icon: const Icon(Icons.delete_outline, color: AppColors.expense),
                           onPressed: () async {
@@ -656,6 +789,11 @@ class _SettingsTabState extends State<SettingsTab> {
                     trailing: Wrap(
                       spacing: 4,
                       children: [
+                        IconButton(
+                          icon: const Icon(Icons.edit_outlined, size: 20),
+                          tooltip: '编辑',
+                          onPressed: () => _editAccount(a),
+                        ),
                         TextButton(
                           onPressed: () {
                             if (hasQr) {
@@ -751,6 +889,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     ),
                     title: Text(cat),
                     subtitle: Text('$cnt 笔', style: const TextStyle(color: AppColors.mut, fontSize: 12)),
+                    onTap: lock ? null : () => _editCategory(cat),
                     trailing: lock
                         ? const Text('系统分类', style: TextStyle(color: AppColors.mut, fontSize: 12))
                         : IconButton(

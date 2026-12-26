@@ -31,7 +31,7 @@ class _SmartLedgerAppState extends State<SmartLedgerApp> {
       animation: _ctrl,
       builder: (context, _) {
         return MaterialApp(
-          title: '我的智能记账本',
+          title: WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'zh' ? '记账' : 'Ledger',
           debugShowCheckedModeBanner: false,
           theme: buildAppTheme(),
           home: _ctrl.isLoggedIn ? HomeShell(ctrl: _ctrl) : AuthScreen(ctrl: _ctrl),

@@ -31,6 +31,8 @@ String _mon(String n) => _months[(int.parse(n) - 1) % 12];
 
 /// 带数字的句子。整句匹配，才不会改到你自己写的内容。
 final List<(RegExp, String Function(Match))> _patterns = [
+  (RegExp(r'^平均每笔 (.*)$'), (m) => 'Average ${m[1]}'),
+  (RegExp(r'^共 (.*) · 已还 (.*)$'), (m) => 'Total ${m[1]} · Repaid ${m[2]}'),
   (RegExp(r'^第(\d+)周$'), (m) => 'W${m[1]}'),
   (RegExp(r'^(\d+)月$'), (m) => _mon(m[1]!)),
   (RegExp(r'^(\d{4})年(\d+)月$'), (m) => '${_mon(m[2]!)} ${m[1]}'),
@@ -240,4 +242,13 @@ const _en = <String, String>{
   '未同步': 'Not synced',
   '待同步': 'Pending',
   '同步失败': 'Sync failed',
+  '日': 'Sun',
+  '一': 'Mon',
+  '二': 'Tue',
+  '三': 'Wed',
+  '四': 'Thu',
+  '五': 'Fri',
+  '六': 'Sat',
+  '我的智能记账本': 'Ledger',
+  '记住密码，下次自动登录': 'Remember me',
 };

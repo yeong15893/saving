@@ -52,22 +52,6 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
-  String _syncLabel() {
-    final c = widget.ctrl;
-    if (!c.wd.isConfigured) return '☁️ 未连接';
-    if (c.wdSyncing) return '⟳ 同步中';
-    if (c.wdStatus == 'err') return '⚠️ 同步失败';
-    if (c.wd.dirty) return '☁️ 待同步';
-    return '☁️ 已同步';
-  }
-
-  Color _syncBorderColor() {
-    final c = widget.ctrl;
-    if (c.wdStatus == 'err') return AppColors.expense.withOpacity(0.5);
-    if (c.wd.isConfigured && !c.wd.dirty && !c.wdSyncing) return AppColors.acc.withOpacity(0.45);
-    return AppColors.line;
-  }
-
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(animation: NavPrefs.instance, builder: (context, _) => BackgroundLayer(child: Builder(builder: _buildShell)));
@@ -93,49 +77,9 @@ class _HomeShellState extends State<HomeShell> {
       SettingsTab(ctrl: c, active: _tab == 4, accountSeq: _accountSeq, homeSeq: _homeSeq),
     ];
 
-    // 水印在左下角，同步按钮在右下角
-    final corner = Padding(
-      padding: const EdgeInsets.only(left: 16, right: 4),
-      child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: Center(
-              heightFactor: 1, // 只占自己的高度，才会贴在左下角
-              child: Text(wm, style: TextStyle(color: AppColors.fg.withOpacity(0.4), fontSize: 12)),
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.only(right: 12),
-          child: Center(
-              heightFactor: 1, // 只占自己的高度，才会贴在左下角
-            child: InkWell(
-              borderRadius: BorderRadius.circular(999),
-              onTap: () {
-                if (c.wd.isConfigured) {
-                  c.syncNow(manual: true);
-                } else {
-                  setState(() => _tab = 4);
-                }
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: _syncBorderColor()),
-                ),
-                child: Text(
-                  _syncLabel(),
-                  style: const TextStyle(fontSize: 12, color: AppColors.fg),
-                ),
-              ),
-            ),
-          ),
-        ),
-        ],
-    ),
+    // 左下角水印
+    final corner = IgnorePointer(
+      child: Text(wm, style: TextStyle(color: AppColors.fg.withOpacity(0.4), fontSize: 12)),
     );
 
     final appBar = AppBar(
@@ -173,7 +117,7 @@ class _HomeShellState extends State<HomeShell> {
         }));
 
     if (side) {
-      final main = Expanded(child: Scaffold(floatingActionButton: corner, floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat, appBar: appBar, body: bodyContent));
+      final main = Expanded(child: Scaffold(floatingActionButton: corner, floatingActionButtonLocation: FloatingActionButtonLocation.startFloat, appBar: appBar, body: bodyContent));
       const line = VerticalDivider(width: 1, color: AppColors.line);
       final rail = SafeArea(left: pos == 'left', right: pos == 'right', child: nav);
       return Scaffold(body: Row(children: pos == 'left' ? [rail, line, main] : [main, line, rail]));
@@ -181,7 +125,7 @@ class _HomeShellState extends State<HomeShell> {
 
     return Scaffold(
       floatingActionButton: corner,
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       appBar: appBar,
       body: pos == 'top' ? Column(children: [nav, Expanded(child: bodyContent)]) : bodyContent,
       bottomNavigationBar: pos == 'bottom' ? SafeArea(top: false, child: nav) : null,

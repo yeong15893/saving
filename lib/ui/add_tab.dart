@@ -449,11 +449,11 @@ class _AddTabState extends State<AddTab> {
               return ActionChip(
                 backgroundColor: AppColors.bgInput,
                 side: BorderSide(
-                  color: p.t == 'in' ? AppColors.income.withOpacity(0.5) : AppColors.line,
+                  color: (p.t == 'in' ? AppColors.income : AppColors.expense).withOpacity(0.5),
                 ),
                 label: Text(
-                  '${p.t == 'in' ? '＋ ' : ''}${p.n}${p.m > 0 ? '  ${fmtAmt(p.m)}' : ''}',
-                  style: TextStyle(color: p.t == 'in' ? AppColors.income : AppColors.fg, fontSize: 13),
+                  '${p.t == 'in' ? '＋ ' : '－ '}${p.n}${p.m > 0 ? '  ${fmtAmt(p.m)}' : ''}',
+                  style: TextStyle(color: p.t == 'in' ? AppColors.income : AppColors.expense, fontSize: 13),
                 ),
                 onPressed: () => _useQuick(p),
               );

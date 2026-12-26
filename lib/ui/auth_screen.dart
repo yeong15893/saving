@@ -178,7 +178,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('我的智能记账本',
+                              Text('记账',
                                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.fg)),
                               SizedBox(height: 3),
                               Text('原生多端 · 多账号隔离 · 端到端加密',

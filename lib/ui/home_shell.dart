@@ -99,12 +99,14 @@ class _HomeShellState extends State<HomeShell> {
         Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Center(
+              heightFactor: 1, // 只占自己的高度，才会贴在左下角
               child: Text(wm, style: TextStyle(color: AppColors.fg.withOpacity(0.4), fontSize: 12)),
             ),
           ),
         Padding(
           padding: const EdgeInsets.only(right: 12),
           child: Center(
+              heightFactor: 1, // 只占自己的高度，才会贴在左下角
             child: InkWell(
               borderRadius: BorderRadius.circular(999),
               onTap: () {

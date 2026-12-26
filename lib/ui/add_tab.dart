@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/ledger_models.dart';
 import '../state/ledger_controller.dart';
 import '../widgets/ledger_widgets.dart';
+import 'background.dart';
 import 'icons.dart';
 import 'theme.dart';
 
@@ -347,7 +348,7 @@ class _AddTabState extends State<AddTab> {
         Card(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: BorderSide(color: AppColors.acc.withOpacity(0.28)),
+            side: BorderSide(color: themeAcc(context).withOpacity(0.4)),
           ),
           child: Padding(
             padding: const EdgeInsets.all(18),

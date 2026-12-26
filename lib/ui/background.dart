@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'theme.dart';
 
 const _colors = [0xFF121826, 0xFF000000, 0xFF10231D, 0xFF1E1530, 0xFF2A1520, 0xFF0D2137];
 
@@ -117,7 +118,8 @@ class BackgroundLayer extends StatelessWidget {
                         style: OutlinedButton.styleFrom(foregroundColor: acc, side: BorderSide(color: acc.withOpacity(0.6)))),
                     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: acc)),
                     chipTheme: theme.chipTheme.copyWith(selectedColor: acc),
-                    cardTheme: theme.cardTheme.copyWith(color: (theme.cardTheme.color ?? theme.cardColor).withOpacity(0.82)),
+                    cardTheme: theme.cardTheme.copyWith(
+                        color: Color.alphaBlend(acc.withOpacity(0.12), theme.cardTheme.color ?? theme.cardColor).withOpacity(0.82)),
                   )
                 : theme,
             child: child,
@@ -162,6 +164,17 @@ class BackgroundCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
+              OutlinedButton(
+                onPressed: () async {
+                  final c = await pickColor(context, b.color ?? _colors.first);
+                  if (c == null) return;
+                  b.color = c;
+                  b.image = null;
+                  await b.save();
+                },
+                child: const Text('自定颜色 / 输入代码'),
+              ),
+              const SizedBox(height: 10),
               ElevatedButton(onPressed: b.pickImage, child: const Text('选照片做背景')),
               if (b.image != null) ...[
                 const SizedBox(height: 10),
@@ -190,4 +203,74 @@ class BackgroundCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 跟着背景走的强调色。
+Color themeAcc(BuildContext context) {
+  final primary = Theme.of(context).colorScheme.primary; // 先读主题，换色时才会刷新
+  return BgPrefs.instance.accent != null ? primary : AppColors.acc;
+}
+
+/// 像 CS 准心那样调颜色：色相、饱和度、亮度，或直接输入代码。返回 ARGB 数值。
+Future<int?> pickColor(BuildContext context, int start) {
+  var hsv = HSVColor.fromColor(Color(start));
+  String hex(HSVColor c) => c.toColor().value.toRadixString(16).substring(2).toUpperCase();
+  final text = TextEditingController(text: hex(hsv));
+  return showDialog<int>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, set) {
+        void update(HSVColor c) => set(() {
+              hsv = c;
+              text.text = hex(c);
+            });
+        Widget bar(List<Color> colors, double value, ValueChanged<double> onChanged) => Container(
+              margin: const EdgeInsets.only(top: 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                gradient: LinearGradient(colors: colors),
+              ),
+              child: SliderTheme(
+                data: const SliderThemeData(
+                    activeTrackColor: Colors.transparent, inactiveTrackColor: Colors.transparent, thumbColor: Colors.white),
+                child: Slider(value: value, onChanged: onChanged),
+              ),
+            );
+        return AlertDialog(
+          title: const Text('自定颜色'),
+          content: SizedBox(
+            width: 300,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(height: 48, color: hsv.toColor()),
+                  bar([for (var h = 0; h <= 360; h += 60) HSVColor.fromAHSV(1, h % 360.0, 1, 1).toColor()], hsv.hue / 360,
+                      (v) => update(hsv.withHue(v * 359.9))),
+                  bar([hsv.withSaturation(0).toColor(), hsv.withSaturation(1).toColor()], hsv.saturation,
+                      (v) => update(hsv.withSaturation(v))),
+                  bar([Colors.black, hsv.withValue(1).toColor()], hsv.value, (v) => update(hsv.withValue(v))),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: text,
+                    maxLength: 7,
+                    decoration: const InputDecoration(labelText: '颜色代码，例如 1E3A5F', prefixText: '# ', counterText: ''),
+                    onChanged: (v) {
+                      final h = v.replaceAll('#', '').trim();
+                      if (!RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(h)) return;
+                      set(() => hsv = HSVColor.fromColor(Color(0xFF000000 | int.parse(h, radix: 16))));
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('取消')),
+            ElevatedButton(onPressed: () => Navigator.pop(ctx, hsv.toColor().value), child: const Text('确定')),
+          ],
+        );
+      },
+    ),
+  );
 }

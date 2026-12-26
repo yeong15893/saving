@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../models/ledger_models.dart';
 import '../ui/theme.dart';
+import '../ui/background.dart';
 
 /// Accounting-style double-underlined hero number.
 class DoubleUnderlineText extends StatelessWidget {
@@ -14,16 +15,16 @@ class DoubleUnderlineText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.only(bottom: 7),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: AppColors.acc, width: 2),
+          bottom: BorderSide(color: themeAcc(context), width: 2),
         ),
       ),
       child: Container(
         padding: const EdgeInsets.only(bottom: 3),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(
-            bottom: BorderSide(color: AppColors.acc, width: 1.5),
+            bottom: BorderSide(color: themeAcc(context), width: 1.5),
           ),
         ),
         child: Text(

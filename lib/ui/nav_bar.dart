@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'background.dart';
 import 'theme.dart';
 
 const kTabLabels = ['记账', '明细', '统计', '借还款', '设置'];
@@ -66,9 +67,9 @@ class DraggableNav extends StatelessWidget {
   final ValueChanged<int> onSelect;
   const DraggableNav({super.key, required this.vertical, required this.selected, required this.onSelect});
 
-  Widget _item(int tab) {
+  Widget _item(int tab, Color accent) {
     final on = tab == selected;
-    final color = on ? AppColors.acc : AppColors.mut;
+    final color = on ? accent : AppColors.mut;
     return InkWell(
       onTap: () => onSelect(tab),
       child: Column(
@@ -77,7 +78,7 @@ class DraggableNav extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             decoration: BoxDecoration(
-              color: on ? AppColors.accSoft : Colors.transparent,
+              color: on ? accent.withOpacity(0.18) : Colors.transparent,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Icon(kTabIcons[tab], color: color),
@@ -92,6 +93,8 @@ class DraggableNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final prefs = NavPrefs.instance;
+    final primary = Theme.of(context).colorScheme.primary;
+    final accent = BgPrefs.instance.accent != null ? primary : AppColors.acc;
     return Material(
       color: const Color(0xFF0E1320),
       child: SizedBox(
@@ -113,7 +116,7 @@ class DraggableNav extends StatelessWidget {
                 child: SizedBox(
                   width: vertical ? 80 : box.maxWidth / prefs.order.length,
                   height: 68,
-                  child: _item(tab),
+                  child: _item(tab, accent),
                 ),
               );
             },

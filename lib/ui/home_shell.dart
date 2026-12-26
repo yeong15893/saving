@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../state/ledger_controller.dart';
 import 'add_tab.dart';
 import 'list_tab.dart';
+import 'background.dart';
 import 'icons.dart';
 import 'loans_tab.dart';
 import 'nav_bar.dart';
@@ -33,6 +34,7 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     NavPrefs.instance.load();
+    BgPrefs.instance.load();
   }
 
   static const _titles = ['记账', '明细', '统计', '借还款', '设置'];
@@ -66,7 +68,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(animation: NavPrefs.instance, builder: (context, _) => _buildShell(context));
+    return AnimatedBuilder(animation: NavPrefs.instance, builder: (context, _) => BackgroundLayer(child: Builder(builder: _buildShell)));
   }
 
   Widget _buildShell(BuildContext context) {

@@ -10,6 +10,7 @@ import '../services/webdav_service.dart';
 import '../state/ledger_controller.dart';
 import '../widgets/ledger_widgets.dart';
 import 'nav_bar.dart';
+import 'background.dart';
 import 'icons.dart';
 import 'theme.dart';
 import 'update_card.dart';
@@ -227,7 +228,7 @@ class _SettingsTabState extends State<SettingsTab> {
     '快捷': ['快捷项目'],
     '周期': ['周期提醒'],
     '预算': ['预算'],
-    '外观': ['导航栏', '货币'],
+    '外观': ['导航栏', '货币', '背景'],
     '数据': ['数据管理', '最近删除'],
   };
   static const _groupIcons = <String, IconData>{
@@ -667,6 +668,9 @@ class _SettingsTabState extends State<SettingsTab> {
             ),
           ),
         ),
+
+        const SectionHeader('背景'),
+        const BackgroundCard(),
 
         const SectionHeader('软件更新'),
         const UpdateCard(),

@@ -22,6 +22,7 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
   int _accountSeq = 0;
+  int _homeSeq = 0; // 在设置页再点一次“设置”时加 1
   // Filter jump state passed to ListTab when user taps calendar day / category bar
   String? _jumpFrom;
   String? _jumpTo;
@@ -89,7 +90,7 @@ class _HomeShellState extends State<HomeShell> {
       ),
       StatsTab(ctrl: c, onOpenFilter: _openFilteredList),
       LoansTab(ctrl: c),
-      SettingsTab(ctrl: c, active: _tab == 4, accountSeq: _accountSeq),
+      SettingsTab(ctrl: c, active: _tab == 4, accountSeq: _accountSeq, homeSeq: _homeSeq),
     ];
 
     final corner = Row(
@@ -160,7 +161,10 @@ class _HomeShellState extends State<HomeShell> {
     var pos = NavPrefs.instance.position;
     if (pos == 'auto') pos = wide ? 'left' : 'bottom';
     final side = pos == 'left' || pos == 'right';
-    final nav = DraggableNav(vertical: side, selected: _tab, onSelect: (i) => setState(() => _tab = i));
+    final nav = DraggableNav(vertical: side, selected: _tab, onSelect: (i) => setState(() {
+          if (i == 4 && _tab == 4) _homeSeq++;
+          _tab = i;
+        }));
 
     if (side) {
       final main = Expanded(child: Scaffold(floatingActionButton: corner, floatingActionButtonLocation: FloatingActionButtonLocation.startFloat, appBar: appBar, body: bodyContent));

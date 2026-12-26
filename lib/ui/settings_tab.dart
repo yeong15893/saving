@@ -20,7 +20,8 @@ class SettingsTab extends StatefulWidget {
   final LedgerController ctrl;
   final bool active;
   final int accountSeq; // 每点一次右上角头像就加 1
-  const SettingsTab({super.key, required this.ctrl, this.active = true, this.accountSeq = 0});
+  final int homeSeq;
+  const SettingsTab({super.key, required this.ctrl, this.active = true, this.accountSeq = 0, this.homeSeq = 0});
 
   @override
   State<SettingsTab> createState() => _SettingsTabState();
@@ -249,7 +250,7 @@ class _SettingsTabState extends State<SettingsTab> {
   @override
   void didUpdateWidget(covariant SettingsTab old) {
     super.didUpdateWidget(old);
-    if (!widget.active) _page = null;
+    if (!widget.active || widget.homeSeq != old.homeSeq) _page = null;
     if (widget.accountSeq != old.accountSeq) _page = '账号';
   }
 

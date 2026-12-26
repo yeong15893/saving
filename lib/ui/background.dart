@@ -315,7 +315,7 @@ class LangCard extends StatelessWidget {
               DropdownButtonFormField<String>(
                 key: ValueKey(appLang.value),
                 value: appLang.value,
-                decoration: const InputDecoration(labelText: '语言 / Language'),
+                decoration: InputDecoration(labelText: tr('语言 / Language')),
                 items: const [
                   DropdownMenuItem(value: 'zh', child: Text('中文')),
                   DropdownMenuItem(value: 'en', child: Text('English')),
@@ -429,7 +429,7 @@ class _PickerState extends State<_Picker> {
             TextField(
               controller: _text,
               maxLength: 7,
-              decoration: const InputDecoration(prefixText: '# ', counterText: ''),
+              decoration: InputDecoration(prefixText: '# ', counterText: ''),
               onChanged: (v) {
                 final h = v.replaceAll('#', '').trim();
                 if (RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(h)) {

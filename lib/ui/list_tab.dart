@@ -98,7 +98,7 @@ class _ListTabState extends State<ListTab> {
                   const SizedBox(height: 8),
                   TextField(controller: nC, decoration: InputDecoration(labelText: tr('详细'))),
                   const SizedBox(height: 8),
-                  TextField(controller: mC, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '金额（${c.cur}）')),
+                  TextField(controller: mC, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('金额（${c.cur}）'))),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     value: aFrom,
@@ -187,7 +187,7 @@ class _ListTabState extends State<ListTab> {
                   onChanged: (v) => setS(() => selAcct = v ?? selAcct),
                 ),
                 const SizedBox(height: 8),
-                TextField(controller: mC, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '金额（${c.cur}）')),
+                TextField(controller: mC, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('金额（${c.cur}）'))),
               ],
             ),
           ),

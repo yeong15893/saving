@@ -237,7 +237,7 @@ class _AddTabState extends State<AddTab> {
         content: TextField(
           controller: ac,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: '金额（${widget.ctrl.cur}）'),
+          decoration: InputDecoration(labelText: tr('金额（${widget.ctrl.cur}）')),
           autofocus: true,
         ),
         actions: [
@@ -262,7 +262,7 @@ class _AddTabState extends State<AddTab> {
         content: TextField(
           controller: ctrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: '每月上限（${c.cur}，填 0 表示不设）'),
+          decoration: InputDecoration(labelText: tr('每月上限（${c.cur}，填 0 表示不设）')),
           autofocus: true,
         ),
         actions: [

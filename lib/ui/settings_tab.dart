@@ -98,7 +98,7 @@ class _SettingsTabState extends State<SettingsTab> {
             for (var i = 0; i < labels.length; i++)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: TextField(controller: ctrls[i], decoration: InputDecoration(labelText: labels[i])),
+                child: TextField(controller: ctrls[i], decoration: InputDecoration(labelText: tr(labels[i]))),
               ),
           ],
         ),
@@ -587,7 +587,7 @@ class _SettingsTabState extends State<SettingsTab> {
                 TextField(
                   controller: mC,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: '预设金额（${c.cur}，可不填）'),
+                  decoration: InputDecoration(labelText: tr('预设金额（${c.cur}，可不填）')),
                 ),
               ],
             ),
@@ -1115,7 +1115,7 @@ class _SettingsTabState extends State<SettingsTab> {
                         content: TextField(
                           controller: tc,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: InputDecoration(labelText: '每月上限（${c.cur}，0 为不设）'),
+                          decoration: InputDecoration(labelText: tr('每月上限（${c.cur}，0 为不设）')),
                         ),
                         actions: [
                           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('取消')),

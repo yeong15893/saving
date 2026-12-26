@@ -87,7 +87,7 @@ class _LoansTabState extends State<LoansTab> {
                 TextField(
                   controller: amtC,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: '金额（${c.cur}）'),
+                  decoration: InputDecoration(labelText: tr('金额（${c.cur}）')),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
@@ -148,7 +148,7 @@ class _LoansTabState extends State<LoansTab> {
               TextField(
                 controller: amtC,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: '金额（${c.cur}）'),
+                decoration: InputDecoration(labelText: tr('金额（${c.cur}）')),
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(

@@ -54,7 +54,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(animation: NavPrefs.instance, builder: (context, _) => BackgroundLayer(child: Builder(builder: _buildShell)));
+    return AnimatedBuilder(animation: Listenable.merge([NavPrefs.instance, appLang]), builder: (context, _) => BackgroundLayer(child: Builder(builder: _buildShell)));
   }
 
   Widget _buildShell(BuildContext context) {

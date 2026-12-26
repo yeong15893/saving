@@ -13,6 +13,7 @@ dependencies:
   cryptography: ^2.7.0
   crypto: ^3.0.5
   path_provider: ^2.1.4
+  open_filex: ^4.5.0
   shared_preferences: ^2.3.2
   file_picker: ^8.1.2
 

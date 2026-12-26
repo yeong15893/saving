@@ -12,11 +12,13 @@ import '../widgets/ledger_widgets.dart';
 import 'nav_bar.dart';
 import 'icons.dart';
 import 'theme.dart';
+import 'update_card.dart';
 
 class SettingsTab extends StatefulWidget {
   final LedgerController ctrl;
   final bool active;
-  const SettingsTab({super.key, required this.ctrl, this.active = true});
+  final int accountSeq; // 每点一次右上角头像就加 1
+  const SettingsTab({super.key, required this.ctrl, this.active = true, this.accountSeq = 0});
 
   @override
   State<SettingsTab> createState() => _SettingsTabState();
@@ -217,6 +219,8 @@ class _SettingsTabState extends State<SettingsTab> {
 
   static const _groups = <String, List<String>>{
     '账号': ['当前账号'],
+    '更新': ['软件更新'],
+    '隐私': ['隐私'],
     '同步': ['云端同步'],
     '账户': ['账户管理'],
     '分类': ['分类管理'],
@@ -227,6 +231,8 @@ class _SettingsTabState extends State<SettingsTab> {
     '数据': ['数据管理', '最近删除'],
   };
   static const _groupIcons = <String, IconData>{
+    '隐私': Icons.lock_outline,
+    '更新': Icons.system_update_alt,
     '同步': Icons.cloud_sync_outlined,
     '账户': Icons.account_balance_wallet_outlined,
     '分类': Icons.category_outlined,
@@ -242,6 +248,7 @@ class _SettingsTabState extends State<SettingsTab> {
   void didUpdateWidget(covariant SettingsTab old) {
     super.didUpdateWidget(old);
     if (!widget.active) _page = null;
+    if (widget.accountSeq != old.accountSeq) _page = '账号';
   }
 
   Widget _grouped(List<Widget> all) {
@@ -249,24 +256,6 @@ class _SettingsTabState extends State<SettingsTab> {
       return ListView(
         padding: pagePadding(context, 36),
         children: [
-          Card(
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              leading: CircleAvatar(
-                radius: 28,
-                backgroundColor: AppColors.acc,
-                child: Text(
-                  (widget.ctrl.account?.displayName ?? '').isEmpty ? '?' : widget.ctrl.account!.displayName.characters.first,
-                  style: const TextStyle(fontSize: 22, color: Colors.black),
-                ),
-              ),
-              title: Text(widget.ctrl.account?.displayName ?? '', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-              subtitle: const Text('账号详情'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => setState(() => _page = '账号'),
-            ),
-          ),
-          const SizedBox(height: 12),
           for (final g in _groupIcons.keys)
             Card(
               child: ListTile(
@@ -654,57 +643,53 @@ class _SettingsTabState extends State<SettingsTab> {
         const SectionHeader('当前账号'),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      backgroundColor: AppColors.acc,
-                      foregroundColor: AppColors.accFg,
-                      child: Text((acct?.displayName.isNotEmpty == true ? acct!.displayName : 'A').substring(0, 1).toUpperCase(),
-                          style: const TextStyle(fontWeight: FontWeight.w800)),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(acct?.displayName ?? '', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                          Text(
-                            '账号：${acct?.username ?? ''} · 文件：${acct != null ? CryptoService.cloudFileNameFor(acct.id) : ''}',
-                            style: const TextStyle(color: AppColors.mut, fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ),
-                    OutlinedButton(onPressed: c.logout, child: const Text('切换/退出', style: TextStyle(fontSize: 12))),
-                  ],
+                Center(
+                  child: GestureDetector(
+                    onTap: () => _setIcon('avatar', 'avatar'),
+                    child: userAvatar(widget.ctrl.state.cs['avatar']?[0]?.toString(), acct?.displayName ?? '', radius: 44),
+                  ),
                 ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(child: OutlinedButton(onPressed: _renameAccount, child: const Text('修改昵称', style: TextStyle(fontSize: 13)))),
-                    const SizedBox(width: 8),
-                    Expanded(child: OutlinedButton(onPressed: _changePassword, child: const Text('修改密码', style: TextStyle(fontSize: 13)))),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.expense,
-                          side: BorderSide(color: AppColors.expense.withOpacity(0.45)),
-                        ),
-                        onPressed: () async {
-                          final ok = await confirmDialog(context, '确定删除本机账号「${acct?.username}」及其本机数据？（不会删除云端备份）', okText: '确认删除');
-                          if (ok) await c.deleteCurrentLocalAccount();
-                        },
-                        child: const Text('删除账号', style: TextStyle(fontSize: 13)),
-                      ),
-                    ),
-                  ],
+                TextButton(onPressed: () => _setIcon('avatar', 'avatar'), child: const Text('更换头像')),
+                ListTile(
+                  title: const Text('昵称'),
+                  subtitle: Text(acct?.displayName ?? ''),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _renameAccount,
                 ),
+                ListTile(title: const Text('账号'), subtitle: Text(acct?.username ?? '')),
+                const SizedBox(height: 8),
+                OutlinedButton(onPressed: c.logout, child: const Text('切换/退出账号')),
               ],
             ),
+          ),
+        ),
+
+        const SectionHeader('软件更新'),
+        const UpdateCard(),
+
+        const SectionHeader('隐私'),
+        Card(
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.key_outlined),
+                title: const Text('修改密码'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _changePassword,
+              ),
+              ListTile(
+                leading: const Icon(Icons.delete_forever_outlined, color: AppColors.expense),
+                title: const Text('删除账号', style: TextStyle(color: AppColors.expense)),
+                onTap: () async {
+                  final ok = await confirmDialog(context, '确定删除本机账号「${acct?.username}」及其本机数据？（不会删除云端备份）', okText: '确认删除');
+                  if (ok) await c.deleteCurrentLocalAccount();
+                },
+              ),
+            ],
           ),
         ),
 

@@ -66,3 +66,20 @@ Future<String?> pickIcon(BuildContext context) {
     ),
   );
 }
+
+/// 头像：有照片或图标就显示，没有就显示昵称第一个字。
+Widget userAvatar(String? value, String name, {double radius = 18}) {
+  final photo = value != null && value.startsWith('img:') ? MemoryImage(base64Decode(value.substring(4))) : null;
+  return CircleAvatar(
+    radius: radius,
+    backgroundColor: const Color(0xFF57B98A),
+    foregroundColor: Colors.black,
+    backgroundImage: photo,
+    child: photo != null
+        ? null
+        : value != null
+            ? CatIcon(value, size: radius)
+            : Text(name.isEmpty ? '?' : name.substring(0, 1).toUpperCase(),
+                style: TextStyle(fontSize: radius * 0.85, fontWeight: FontWeight.w800)),
+  );
+}

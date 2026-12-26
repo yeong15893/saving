@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../state/ledger_controller.dart';
 import 'add_tab.dart';
 import 'list_tab.dart';
+import 'icons.dart';
 import 'loans_tab.dart';
 import 'nav_bar.dart';
 import 'settings_tab.dart';
@@ -18,6 +19,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
+  int _accountSeq = 0;
   // Filter jump state passed to ListTab when user taps calendar day / category bar
   String? _jumpFrom;
   String? _jumpTo;
@@ -84,7 +86,7 @@ class _HomeShellState extends State<HomeShell> {
       ),
       StatsTab(ctrl: c, onOpenFilter: _openFilteredList),
       LoansTab(ctrl: c),
-      SettingsTab(ctrl: c, active: _tab == 4),
+      SettingsTab(ctrl: c, active: _tab == 4, accountSeq: _accountSeq),
     ];
 
     final appBar = AppBar(
@@ -123,6 +125,19 @@ class _HomeShellState extends State<HomeShell> {
                   style: const TextStyle(fontSize: 12, color: AppColors.fg),
                 ),
               ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(right: 12),
+          child: Center(
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => setState(() {
+                _tab = 4;
+                _accountSeq++;
+              }),
+              child: userAvatar(c.state.cs['avatar']?[0]?.toString(), c.account?.displayName ?? '', radius: 17),
             ),
           ),
         ),

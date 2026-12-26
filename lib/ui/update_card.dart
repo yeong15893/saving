@@ -60,8 +60,15 @@ class _UpdateCardState extends State<UpdateCard> {
     final script = File('$tmp\\ledger_update.ps1');
     await script.writeAsString('\uFEFF'
         'Wait-Process -Id $pid -ErrorAction SilentlyContinue\n'
-        'Start-Sleep -Seconds 1\n'
-        'Expand-Archive -LiteralPath ${q(zip)} -DestinationPath ${q(File(exe).parent.path)} -Force\n'
+        r'Get-Process smart_ledger -ErrorAction SilentlyContinue | Stop-Process -Force' '\n'
+        r"$ErrorActionPreference = 'Stop'" '\n'
+        r'$ok = $false' '\n'
+        r'foreach ($i in 1..10) {' '\n'
+        r'  Start-Sleep -Seconds 1' '\n'
+        '  try { Expand-Archive -LiteralPath ${q(zip)} -DestinationPath ${q(File(exe).parent.path)} -Force; '
+        r'$ok = $true; break } catch { $err = $_ | Out-String }' '\n'
+        '}\n'
+        r'if (-not $ok) { Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show("更新失败：$err") }' '\n'
         'Start-Process -FilePath ${q(exe)}\n');
     await Process.start('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script.path],
         mode: ProcessStartMode.detached);

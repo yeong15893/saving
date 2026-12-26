@@ -93,8 +93,11 @@ class _HomeShellState extends State<HomeShell> {
       SettingsTab(ctrl: c, active: _tab == 4, accountSeq: _accountSeq, homeSeq: _homeSeq),
     ];
 
-    final corner = Row(
-      mainAxisSize: MainAxisSize.min,
+    // 水印在左下角，同步按钮在右下角
+    final corner = Padding(
+      padding: const EdgeInsets.only(left: 16, right: 4),
+      child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Padding(
             padding: const EdgeInsets.only(right: 8),
@@ -132,6 +135,7 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ),
         ],
+    ),
     );
 
     final appBar = AppBar(
@@ -169,7 +173,7 @@ class _HomeShellState extends State<HomeShell> {
         }));
 
     if (side) {
-      final main = Expanded(child: Scaffold(floatingActionButton: corner, floatingActionButtonLocation: FloatingActionButtonLocation.startFloat, appBar: appBar, body: bodyContent));
+      final main = Expanded(child: Scaffold(floatingActionButton: corner, floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat, appBar: appBar, body: bodyContent));
       const line = VerticalDivider(width: 1, color: AppColors.line);
       final rail = SafeArea(left: pos == 'left', right: pos == 'right', child: nav);
       return Scaffold(body: Row(children: pos == 'left' ? [rail, line, main] : [main, line, rail]));
@@ -177,7 +181,7 @@ class _HomeShellState extends State<HomeShell> {
 
     return Scaffold(
       floatingActionButton: corner,
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       appBar: appBar,
       body: pos == 'top' ? Column(children: [nav, Expanded(child: bodyContent)]) : bodyContent,
       bottomNavigationBar: pos == 'bottom' ? SafeArea(top: false, child: nav) : null,

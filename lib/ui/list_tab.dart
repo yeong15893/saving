@@ -442,11 +442,11 @@ class _ListTabState extends State<ListTab> {
                                 Row(
                                   children: [
                                     Container(
-                                      width: 36,
-                                      height: 36,
-                                      decoration: BoxDecoration(color: col.withOpacity(0.18), shape: BoxShape.circle),
+                                      width: 46,
+                                      height: 46,
+                                      decoration: BoxDecoration(color: col.withOpacity(0.22), borderRadius: BorderRadius.circular(16)),
                                       alignment: Alignment.center,
-                                      child: CatIcon(s.catEmoji(e.c), size: 17),
+                                      child: CatIcon(s.catEmoji(e.c), size: 22),
                                     ),
                                     const SizedBox(width: 11),
                                     Expanded(

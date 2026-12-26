@@ -348,11 +348,18 @@ class _AddTabState extends State<AddTab> {
         // Hero total balance card
         Card(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: BorderSide(color: themeAcc(context).withOpacity(0.4)),
+            borderRadius: BorderRadius.circular(28),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(18),
+          clipBehavior: Clip.antiAlias,
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [themeAcc(context).withOpacity(0.55), themeAcc(context).withOpacity(0.08)],
+              ),
+            ),
+            padding: const EdgeInsets.all(22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -447,10 +454,10 @@ class _AddTabState extends State<AddTab> {
             runSpacing: 8,
             children: s.quick.map((p) {
               return ActionChip(
-                backgroundColor: AppColors.bgInput,
-                side: BorderSide(
-                  color: (p.t == 'in' ? AppColors.income : AppColors.expense).withOpacity(0.5),
-                ),
+                backgroundColor: (p.t == 'in' ? AppColors.income : AppColors.expense).withOpacity(0.14),
+                side: BorderSide.none,
+                shape: const StadiumBorder(),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
                 label: Text(
                   '${p.t == 'in' ? '＋ ' : '－ '}${p.n}${p.m > 0 ? '  ${fmtAmt(p.m)}' : ''}',
                   style: TextStyle(color: p.t == 'in' ? AppColors.income : AppColors.expense, fontSize: 13),

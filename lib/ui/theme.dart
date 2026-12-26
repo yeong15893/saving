@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const bg = Color(0xFF121726);
-  static const bgInput = Color(0xFF0F1423);
-  static const card = Color(0xFF1A2135);
-  static const card2 = Color(0xFF222B43);
-  static const line = Color(0xFF2B3550);
+  static const bg = Color(0xFF0F1220);
+  static const bgInput = Color(0xFF252C47);
+  static const card = Color(0xFF1A1F35);
+  static const card2 = Color(0xFF232A45);
+  static const line = Color(0xFF2E3654);
   static const fg = Color(0xFFECE7DA);
   static const mut = Color(0xFF9AA1B6);
   static const acc = Color(0xFF58B98C);
@@ -39,26 +39,25 @@ ThemeData buildAppTheme() {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: Colors.white.withOpacity(0.06)),
+        borderRadius: BorderRadius.circular(26),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.bgInput,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       labelStyle: const TextStyle(color: AppColors.mut, fontSize: 13),
       hintStyle: TextStyle(color: AppColors.mut.withOpacity(0.65), fontSize: 14),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.line),
+        borderRadius: BorderRadius.circular(18),
+        borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.line),
+        borderRadius: BorderRadius.circular(18),
+        borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         borderSide: const BorderSide(color: AppColors.acc, width: 1.5),
       ),
     ),
@@ -68,7 +67,7 @@ ThemeData buildAppTheme() {
         foregroundColor: AppColors.accFg,
         textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: const StadiumBorder(),
         elevation: 0,
       ),
     ),
@@ -77,7 +76,7 @@ ThemeData buildAppTheme() {
         foregroundColor: AppColors.acc,
         side: BorderSide(color: AppColors.acc.withOpacity(0.5)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: const StadiumBorder(),
       ),
     ),
     dialogTheme: DialogThemeData(
@@ -90,6 +89,8 @@ ThemeData buildAppTheme() {
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
+    listTileTheme: const ListTileThemeData(contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 4)),
+    chipTheme: const ChipThemeData(shape: StadiumBorder(), side: BorderSide.none),
     dividerTheme: const DividerThemeData(color: AppColors.line, thickness: 1, space: 1),
   );
 }

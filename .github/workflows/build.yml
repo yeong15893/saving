@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   android-apk:
     name: Build Android APK
@@ -36,6 +39,7 @@ jobs:
           txt = manifest.read_text(encoding="utf-8")
           if 'android.permission.INTERNET' not in txt:
               txt = txt.replace('<application', '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
+          txt = txt.replace('<application', '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <application', 1)
           txt = txt.replace('android:label="smart_ledger"', 'android:label="我的智能记账本"')
           manifest.write_text(txt, encoding="utf-8")
 
@@ -52,8 +56,16 @@ jobs:
           flutter analyze --no-fatal-infos --no-fatal-warnings
           flutter test
 
+      - name: Use a fixed signing key
+        env:
+          KEY: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::缺少 Secret DEBUG_KEYSTORE_B64"; exit 1; fi
+          mkdir -p ~/.android
+          echo "$KEY" | base64 -d > ~/.android/debug.keystore
+
       - name: Build release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --build-number=${{ github.run_number }} --dart-define=BUILD_NUMBER=${{ github.run_number }}
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
@@ -87,7 +99,7 @@ jobs:
       - name: Install dependencies & build Windows Release
         run: |
           flutter pub get
-          flutter build windows --release
+          flutter build windows --release --build-number=${{ github.run_number }} --dart-define=BUILD_NUMBER=${{ github.run_number }}
 
       - name: Package portable Windows app ZIP
         shell: pwsh
@@ -100,3 +112,16 @@ jobs:
           name: SmartLedger-Windows-x64
           path: SmartLedger-Windows-x64.zip
           retention-days: 30
+
+  release:
+    name: Publish release
+    needs: [android-apk, windows-exe]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-${{ github.run_number }}" out/*.apk out/*.zip --repo "$GITHUB_REPOSITORY" --title "版本 ${{ github.run_number }}" --notes "自动打包" --latest

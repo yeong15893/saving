@@ -229,7 +229,7 @@ class _SettingsTabState extends State<SettingsTab> {
     '快捷': ['快捷项目'],
     '周期': ['周期提醒'],
     '预算': ['预算'],
-    '外观': ['导航栏', '货币', '背景'],
+    '外观': ['导航栏', '货币', '背景', '字体', '语言'],
     '数据': ['数据管理', '最近删除'],
   };
   static const _groupIcons = <String, IconData>{
@@ -672,6 +672,12 @@ class _SettingsTabState extends State<SettingsTab> {
 
         const SectionHeader('背景'),
         const BackgroundCard(),
+
+        const SectionHeader('字体'),
+        const FontCard(),
+
+        const SectionHeader('语言'),
+        const LangCard(),
 
         const SectionHeader('软件更新'),
         const UpdateCard(),

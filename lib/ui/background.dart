@@ -185,6 +185,8 @@ ThemeData _withFont(ThemeData t, String? family) => family == null
         appBarTheme: t.appBarTheme.copyWith(titleTextStyle: t.appBarTheme.titleTextStyle?.copyWith(fontFamily: family)),
       );
 
+int _presetTaps = 0;
+
 class BackgroundCard extends StatelessWidget {
   const BackgroundCard({super.key});
 
@@ -206,6 +208,7 @@ class BackgroundCard extends StatelessWidget {
                   for (final c in _colors)
                     GestureDetector(
                       onTap: () {
+                        _presetTaps++;
                         b.color = c;
                         b.image = null;
                         b.save();
@@ -219,17 +222,8 @@ class BackgroundCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              OutlinedButton(
-                onPressed: () async {
-                  final c = await pickColor(context, b.color ?? _colors.first);
-                  if (c == null) return;
-                  b.color = c;
-                  b.image = null;
-                  await b.save();
-                },
-                child: const Text('自定颜色 / 输入代码'),
-              ),
-              const SizedBox(height: 10),
+              _Picker(key: ValueKey(_presetTaps)),
+              const SizedBox(height: 14),
               ElevatedButton(onPressed: b.pickImage, child: const Text('选照片做背景')),
               if (b.image != null) ...[
                 const SizedBox(height: 10),
@@ -244,34 +238,6 @@ class BackgroundCard extends StatelessWidget {
                   },
                 ),
               ],
-              const Divider(height: 28),
-              DropdownButtonFormField<String>(
-                key: ValueKey(appLang.value),
-                value: appLang.value,
-                decoration: const InputDecoration(labelText: '语言 / Language'),
-                items: const [
-                  DropdownMenuItem(value: 'zh', child: Text('中文')),
-                  DropdownMenuItem(value: 'en', child: Text('English')),
-                ],
-                onChanged: (v) => setLang(v ?? 'zh'),
-              ),
-              const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
-                key: ValueKey(b.font),
-                value: b.font ?? '',
-                decoration: InputDecoration(labelText: tr('字体')),
-                items: [
-                  const DropdownMenuItem(value: '', child: Text('默认')),
-                  for (final f in Platform.isWindows
-                      ? const {'Microsoft YaHei': '微软雅黑', 'DengXian': '等线', 'KaiTi': '楷体', 'SimSun': '宋体'}.entries
-                      : const {'serif': '衬线体', 'monospace': '等宽体'}.entries)
-                    DropdownMenuItem(value: f.key, child: Text(f.value, style: TextStyle(fontFamily: f.key))),
-                  if (b.font == 'custom') const DropdownMenuItem(value: 'custom', child: Text('导入的字体')),
-                ],
-                onChanged: (v) => b.setFont(v == '' ? null : v),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton(onPressed: b.importFont, child: const Text('导入字体文件（ttf / otf）')),
               TextButton(
                 onPressed: () {
                   b.color = null;
@@ -294,66 +260,186 @@ Color themeAcc(BuildContext context) {
   return BgPrefs.instance.accent != null ? primary : AppColors.acc;
 }
 
-/// 像 CS 准心那样调颜色：色相、饱和度、亮度，或直接输入代码。返回 ARGB 数值。
-Future<int?> pickColor(BuildContext context, int start) {
-  var hsv = HSVColor.fromColor(Color(start));
-  String hex(HSVColor c) => c.toColor().value.toRadixString(16).substring(2).toUpperCase();
-  final text = TextEditingController(text: hex(hsv));
-  return showDialog<int>(
-    context: context,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, set) {
-        void update(HSVColor c) => set(() {
-              hsv = c;
-              text.text = hex(c);
-            });
-        Widget bar(List<Color> colors, double value, ValueChanged<double> onChanged) => Container(
-              margin: const EdgeInsets.only(top: 10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                gradient: LinearGradient(colors: colors),
-              ),
-              child: SliderTheme(
-                data: const SliderThemeData(
-                    activeTrackColor: Colors.transparent, inactiveTrackColor: Colors.transparent, thumbColor: Colors.white),
-                child: Slider(value: value, onChanged: onChanged),
-              ),
-            );
-        return AlertDialog(
-          title: const Text('自定颜色'),
-          content: SizedBox(
-            width: 300,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(height: 48, color: hsv.toColor()),
-                  bar([for (var h = 0; h <= 360; h += 60) HSVColor.fromAHSV(1, h % 360.0, 1, 1).toColor()], hsv.hue / 360,
-                      (v) => update(hsv.withHue(v * 359.9))),
-                  bar([hsv.withSaturation(0).toColor(), hsv.withSaturation(1).toColor()], hsv.saturation,
-                      (v) => update(hsv.withSaturation(v))),
-                  bar([Colors.black, hsv.withValue(1).toColor()], hsv.value, (v) => update(hsv.withValue(v))),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: text,
-                    maxLength: 7,
-                    decoration: InputDecoration(labelText: tr('颜色代码，例如 1E3A5F'), prefixText: '# ', counterText: ''),
-                    onChanged: (v) {
-                      final h = v.replaceAll('#', '').trim();
-                      if (!RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(h)) return;
-                      set(() => hsv = HSVColor.fromColor(Color(0xFF000000 | int.parse(h, radix: 16))));
-                    },
-                  ),
+class FontCard extends StatelessWidget {
+  const FontCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final b = BgPrefs.instance;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: AnimatedBuilder(
+          animation: Listenable.merge([b, appLang]),
+          builder: (context, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DropdownButtonFormField<String>(
+                key: ValueKey(b.font),
+                value: b.font ?? '',
+                decoration: InputDecoration(labelText: tr('字体')),
+                items: [
+                  const DropdownMenuItem(value: '', child: Text('默认')),
+                  for (final f in Platform.isWindows
+                      ? const {'Microsoft YaHei': '微软雅黑', 'DengXian': '等线', 'KaiTi': '楷体', 'SimSun': '宋体'}.entries
+                      : const {'serif': '衬线体', 'monospace': '等宽体'}.entries)
+                    DropdownMenuItem(value: f.key, child: Text(f.value, style: TextStyle(fontFamily: f.key))),
+                  if (b.font == 'custom') const DropdownMenuItem(value: 'custom', child: Text('导入的字体')),
                 ],
+                onChanged: (v) => b.setFont(v == '' ? null : v),
               ),
+              const SizedBox(height: 10),
+              OutlinedButton(onPressed: b.importFont, child: const Text('导入字体文件（ttf / otf）')),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class LangCard extends StatelessWidget {
+  const LangCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final b = BgPrefs.instance;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: AnimatedBuilder(
+          animation: Listenable.merge([b, appLang]),
+          builder: (context, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DropdownButtonFormField<String>(
+                key: ValueKey(appLang.value),
+                value: appLang.value,
+                decoration: const InputDecoration(labelText: '语言 / Language'),
+                items: const [
+                  DropdownMenuItem(value: 'zh', child: Text('中文')),
+                  DropdownMenuItem(value: 'en', child: Text('English')),
+                ],
+                onChanged: (v) => setLang(v ?? 'zh'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// CS 准心式调色盘：一个方块选深浅，下面两条选色相和亮度。
+class _Picker extends StatefulWidget {
+  const _Picker({super.key});
+  @override
+  State<_Picker> createState() => _PickerState();
+}
+
+class _PickerState extends State<_Picker> {
+  HSVColor _hsv = HSVColor.fromColor(Color(BgPrefs.instance.color ?? _colors.first));
+  final _text = TextEditingController();
+
+  String get _hex => _hsv.toColor().value.toRadixString(16).substring(2).toUpperCase();
+
+  @override
+  void initState() {
+    super.initState();
+    _text.text = _hex;
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _set(HSVColor c, {bool typing = false}) {
+    setState(() => _hsv = c);
+    if (!typing) _text.text = _hex;
+    final b = BgPrefs.instance;
+    b.color = c.toColor().value;
+    b.image = null;
+    b.save();
+  }
+
+  // 可拖动的长方形；pick 收到 0~1 的位置
+  Widget _area(double height, List<Widget> layers, Offset knob, void Function(double x, double y) pick) {
+    return LayoutBuilder(builder: (context, box) {
+      final w = box.maxWidth;
+      void at(Offset p) => pick((p.dx / w).clamp(0.0, 1.0), (p.dy / height).clamp(0.0, 1.0));
+      return GestureDetector(
+        onTapDown: (d) => at(d.localPosition),
+        onHorizontalDragUpdate: (d) => at(d.localPosition),
+        onVerticalDragUpdate: (d) => at(d.localPosition),
+        child: SizedBox(
+          height: height,
+          child: Stack(
+            children: [
+              ...layers,
+              Positioned(
+                left: (knob.dx * w - 8).clamp(0.0, w - 16),
+                top: (knob.dy * height - 8).clamp(0.0, height - 16),
+                child: Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
+  Widget _fill(List<Color> colors, {bool down = false}) => Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: down ? Alignment.topCenter : Alignment.centerLeft,
+              end: down ? Alignment.bottomCenter : Alignment.centerRight,
+              colors: colors,
             ),
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('取消')),
-            ElevatedButton(onPressed: () => Navigator.pop(ctx, hsv.toColor().value), child: const Text('确定')),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final pure = HSVColor.fromAHSV(1, _hsv.hue, 1, 1).toColor();
+    return Center(
+      child: SizedBox(
+        width: 260,
+        child: Column(
+          children: [
+            _area(200, [_fill([Colors.white, pure]), _fill([Colors.transparent, Colors.black], down: true)],
+                Offset(_hsv.saturation, 1 - _hsv.value), (x, y) => _set(_hsv.withSaturation(x).withValue(1 - y))),
+            const SizedBox(height: 10),
+            _area(
+                22,
+                [_fill([for (var h = 0; h <= 360; h += 60) HSVColor.fromAHSV(1, h % 360.0, 1, 1).toColor()])],
+                Offset(_hsv.hue / 360, 0.5),
+                (x, _) => _set(_hsv.withHue(x * 359.9))),
+            const SizedBox(height: 10),
+            _area(22, [_fill([Colors.black, _hsv.withValue(1).toColor()])], Offset(_hsv.value, 0.5),
+                (x, _) => _set(_hsv.withValue(x))),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _text,
+              maxLength: 7,
+              decoration: const InputDecoration(prefixText: '# ', counterText: ''),
+              onChanged: (v) {
+                final h = v.replaceAll('#', '').trim();
+                if (RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(h)) {
+                  _set(HSVColor.fromColor(Color(0xFF000000 | int.parse(h, radix: 16))), typing: true);
+                }
+              },
+            ),
           ],
-        );
-      },
-    ),
-  );
+        ),
+      ),
+    );
+  }
 }

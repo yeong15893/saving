@@ -92,13 +92,10 @@ class _HomeShellState extends State<HomeShell> {
       SettingsTab(ctrl: c, active: _tab == 4, accountSeq: _accountSeq),
     ];
 
-    final appBar = AppBar(
-      backgroundColor: AppColors.bg,
-      surfaceTintColor: Colors.transparent,
-      title: Text(_titles[_tab], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 22)),
-      actions: [
-        if (wm.isNotEmpty)
-          Padding(
+    final corner = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Center(
               child: Text(wm, style: TextStyle(color: AppColors.fg.withOpacity(0.4), fontSize: 12)),
@@ -131,6 +128,14 @@ class _HomeShellState extends State<HomeShell> {
             ),
           ),
         ),
+        ],
+    );
+
+    final appBar = AppBar(
+      backgroundColor: AppColors.bg,
+      surfaceTintColor: Colors.transparent,
+      title: Text(_titles[_tab], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 22)),
+      actions: [
         Padding(
           padding: const EdgeInsets.only(right: 12),
           child: Center(
@@ -158,13 +163,15 @@ class _HomeShellState extends State<HomeShell> {
     final nav = DraggableNav(vertical: side, selected: _tab, onSelect: (i) => setState(() => _tab = i));
 
     if (side) {
-      final main = Expanded(child: Scaffold(appBar: appBar, body: bodyContent));
+      final main = Expanded(child: Scaffold(floatingActionButton: corner, floatingActionButtonLocation: FloatingActionButtonLocation.startFloat, appBar: appBar, body: bodyContent));
       const line = VerticalDivider(width: 1, color: AppColors.line);
       final rail = SafeArea(left: pos == 'left', right: pos == 'right', child: nav);
       return Scaffold(body: Row(children: pos == 'left' ? [rail, line, main] : [main, line, rail]));
     }
 
     return Scaffold(
+      floatingActionButton: corner,
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       appBar: appBar,
       body: pos == 'top' ? Column(children: [nav, Expanded(child: bodyContent)]) : bodyContent,
       bottomNavigationBar: pos == 'bottom' ? SafeArea(top: false, child: nav) : null,

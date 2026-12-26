@@ -98,5 +98,5 @@ ThemeData buildAppTheme() {
 EdgeInsets pagePadding(BuildContext context, double bottom) {
   final side = (MediaQuery.of(context).size.width - 900) / 2;
   final h = side > 14 ? side : 14.0;
-  return EdgeInsets.fromLTRB(h, 8, h, bottom);
+  return EdgeInsets.fromLTRB(h, 8, h, bottom + 44); // 给左下角的同步按钮留位置
 }

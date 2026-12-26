@@ -40,7 +40,12 @@ jobs:
           if 'android.permission.INTERNET' not in txt:
               txt = txt.replace('<application', '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
           txt = txt.replace('<application', '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <application', 1)
-          txt = txt.replace('android:label="smart_ledger"', 'android:label="我的智能记账本"')
+          txt = txt.replace('android:label="smart_ledger"', 'android:label="@string/app_name"')
+          # 中文系统显示“记账”，其他语言显示 Ledger
+          for folder, name in [("values", "Ledger"), ("values-zh", "记账")]:
+              d = Path("android/app/src/main/res") / folder
+              d.mkdir(parents=True, exist_ok=True)
+              (d / "app_name.xml").write_text(f'<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">{name}</string></resources>\n', encoding="utf-8")
           manifest.write_text(txt, encoding="utf-8")
 
           # Stamp app launcher icon into mipmap folders
@@ -93,7 +98,7 @@ jobs:
           Remove-Item -Path "test\widget_test.dart" -Force -ErrorAction SilentlyContinue
           Copy-Item -Force "assets\icon.ico" "windows\runner\resources\app_icon.ico"
           $mainCpp = Get-Content "windows\runner\main.cpp" -Raw -Encoding UTF8
-          $mainCpp = $mainCpp -replace 'L"smart_ledger"', 'L"Smart Ledger"'
+          $mainCpp = $mainCpp -replace 'L"smart_ledger"', '(PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_CHINESE ? L"\u8BB0\u8D26" : L"Ledger")'
           Set-Content -Path "windows\runner\main.cpp" -Value $mainCpp -Encoding UTF8
 
       - name: Install dependencies & build Windows Release

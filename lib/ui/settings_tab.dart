@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'i18n.dart';
 import 'package:flutter/services.dart';
 import '../models/ledger_models.dart';
 import '../services/crypto_service.dart';
@@ -413,7 +414,7 @@ class _SettingsTabState extends State<SettingsTab> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('修改昵称'),
-        content: TextField(controller: tc, decoration: const InputDecoration(labelText: '显示名称')),
+        content: TextField(controller: tc, decoration: InputDecoration(labelText: tr('显示名称'))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('取消')),
           ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('确定')),
@@ -436,11 +437,11 @@ class _SettingsTabState extends State<SettingsTab> {
           children: [
             const Text('密码同时也是 WebDAV 云端加密密钥，修改后将自动用新密码重新加密同步。', style: TextStyle(fontSize: 12, color: AppColors.mut)),
             const SizedBox(height: 8),
-            TextField(controller: oldC, obscureText: true, decoration: const InputDecoration(labelText: '当前密码')),
+            TextField(controller: oldC, obscureText: true, decoration: InputDecoration(labelText: tr('当前密码'))),
             const SizedBox(height: 8),
-            TextField(controller: newC, obscureText: true, decoration: const InputDecoration(labelText: '新密码（至少 6 位）')),
+            TextField(controller: newC, obscureText: true, decoration: InputDecoration(labelText: tr('新密码（至少 6 位）'))),
             const SizedBox(height: 8),
-            TextField(controller: new2C, obscureText: true, decoration: const InputDecoration(labelText: '确认新密码')),
+            TextField(controller: new2C, obscureText: true, decoration: InputDecoration(labelText: tr('确认新密码'))),
           ],
         ),
         actions: [
@@ -490,7 +491,7 @@ class _SettingsTabState extends State<SettingsTab> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('导入同步配置串'),
-        content: TextField(controller: tc, maxLines: 4, decoration: const InputDecoration(labelText: '粘贴 SLCFG1: 开头的配置串')),
+        content: TextField(controller: tc, maxLines: 4, decoration: InputDecoration(labelText: tr('粘贴 SLCFG1: 开头的配置串'))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('取消')),
           ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('填入')),
@@ -541,11 +542,11 @@ class _SettingsTabState extends State<SettingsTab> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(controller: nC, decoration: const InputDecoration(labelText: '名称（如：房租、电话费）')),
+                TextField(controller: nC, decoration: InputDecoration(labelText: tr('名称（如：房租、电话费）'))),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: t,
-                  decoration: const InputDecoration(labelText: '收入 / 支出'),
+                  decoration: InputDecoration(labelText: tr('收入 / 支出')),
                   items: const [
                     DropdownMenuItem(value: 'out', child: Text('支出')),
                     DropdownMenuItem(value: 'in', child: Text('收入')),
@@ -555,21 +556,21 @@ class _SettingsTabState extends State<SettingsTab> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: cats.contains(cat) ? cat : cats.first,
-                  decoration: const InputDecoration(labelText: '分类'),
+                  decoration: InputDecoration(labelText: tr('分类')),
                   items: cats.map((x) => DropdownMenuItem(value: x, child: Text(x))).toList(),
                   onChanged: (v) => setS(() => cat = v ?? cat),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: accts.contains(acct) ? acct : accts.first,
-                  decoration: const InputDecoration(labelText: '账户'),
+                  decoration: InputDecoration(labelText: tr('账户')),
                   items: accts.map((x) => DropdownMenuItem(value: x, child: Text(x))).toList(),
                   onChanged: (v) => setS(() => acct = v ?? acct),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: f,
-                  decoration: const InputDecoration(labelText: '周期'),
+                  decoration: InputDecoration(labelText: tr('周期')),
                   items: const [
                     DropdownMenuItem(value: 'm', child: Text('每月（填 1-31，31=月底）')),
                     DropdownMenuItem(value: 'w', child: Text('每周（填 1-7，7=周日）')),
@@ -578,9 +579,9 @@ class _SettingsTabState extends State<SettingsTab> {
                   onChanged: (v) => setS(() => f = v ?? 'm'),
                 ),
                 const SizedBox(height: 8),
-                TextField(controller: dayC, decoration: const InputDecoration(labelText: '哪一天')),
+                TextField(controller: dayC, decoration: InputDecoration(labelText: tr('哪一天'))),
                 const SizedBox(height: 8),
-                TextField(controller: fromC, decoration: const InputDecoration(labelText: '从哪天开始 (YYYY-MM-DD)')),
+                TextField(controller: fromC, decoration: InputDecoration(labelText: tr('从哪天开始 (YYYY-MM-DD)'))),
                 const SizedBox(height: 8),
                 TextField(
                   controller: mC,
@@ -730,17 +731,17 @@ class _SettingsTabState extends State<SettingsTab> {
                 const SizedBox(height: 10),
                 TextField(
                   controller: _wdUrlCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'WebDAV 目录地址',
+                  decoration: InputDecoration(
+                    labelText: tr('WebDAV 目录地址'),
                     hintText: 'https://dav.jianguoyun.com/dav/smart-ledger/',
                   ),
                 ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Expanded(child: TextField(controller: _wdUserCtrl, decoration: const InputDecoration(labelText: 'WebDAV 用户名 / 邮箱'))),
+                    Expanded(child: TextField(controller: _wdUserCtrl, decoration: InputDecoration(labelText: tr('WebDAV 用户名 / 邮箱')))),
                     const SizedBox(width: 8),
-                    Expanded(child: TextField(controller: _wdPassCtrl, obscureText: true, decoration: const InputDecoration(labelText: '应用专用密码'))),
+                    Expanded(child: TextField(controller: _wdPassCtrl, obscureText: true, decoration: InputDecoration(labelText: tr('应用专用密码')))),
                   ],
                 ),
                 SwitchListTile(
@@ -936,13 +937,13 @@ class _SettingsTabState extends State<SettingsTab> {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Expanded(child: TextField(controller: _newAccNameCtrl, decoration: const InputDecoration(labelText: '新账户名称'))),
+                    Expanded(child: TextField(controller: _newAccNameCtrl, decoration: InputDecoration(labelText: tr('新账户名称')))),
                     const SizedBox(width: 8),
                     Expanded(
                       child: TextField(
                         controller: _newAccOpenCtrl,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: const InputDecoration(labelText: '期初余额（选填）'),
+                        decoration: InputDecoration(labelText: tr('期初余额（选填）')),
                       ),
                     ),
                   ],
@@ -1010,10 +1011,10 @@ class _SettingsTabState extends State<SettingsTab> {
                   children: [
                     SizedBox(
                       width: 76,
-                      child: TextField(controller: _newCatIconCtrl, decoration: const InputDecoration(labelText: '图标')),
+                      child: TextField(controller: _newCatIconCtrl, decoration: InputDecoration(labelText: tr('图标'))),
                     ),
                     const SizedBox(width: 8),
-                    Expanded(child: TextField(controller: _newCatNameCtrl, decoration: const InputDecoration(labelText: '新分类名称'))),
+                    Expanded(child: TextField(controller: _newCatNameCtrl, decoration: InputDecoration(labelText: tr('新分类名称')))),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -1052,7 +1053,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     key: ValueKey(NavPrefs.instance.position),
                     value: NavPrefs.instance.position,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: '导航栏位置'),
+                    decoration: InputDecoration(labelText: tr('导航栏位置')),
                     items: kNavPositions.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
                     onChanged: (v) {
                       if (v != null) NavPrefs.instance.setPosition(v);
@@ -1077,7 +1078,7 @@ class _SettingsTabState extends State<SettingsTab> {
               children: [
                 DropdownButtonFormField<String>(
                   value: kCurrencies.contains(c.cur) ? c.cur : 'RM',
-                  decoration: const InputDecoration(labelText: '货币符号'),
+                  decoration: InputDecoration(labelText: tr('货币符号')),
                   items: kCurrencies.map((x) => DropdownMenuItem(value: x, child: Text(x))).toList(),
                   onChanged: (v) async {
                     if (v == null) return;

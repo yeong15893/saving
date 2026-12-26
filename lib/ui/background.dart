@@ -1,7 +1,10 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'i18n.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'theme.dart';
@@ -15,6 +18,42 @@ class BgPrefs extends ChangeNotifier {
   String? image;
   double dim = 0.5; // 照片上盖的暗色，避免看不清字
   bool _loaded = false;
+  String? font; // 系统字体名，或 'custom'（导入的字体文件）
+  double _lum = 0;
+
+  /// 背景太亮时至少要压暗这么多，白色文字才看得清。
+  double get minDim => _lum > 0.12 ? 1 - math.pow(0.12 / _lum, 1 / 2.2).toDouble() : 0.0;
+
+  Future<String> _fontPath() async => '${(await getApplicationDocumentsDirectory()).path}${Platform.pathSeparator}ledger_font';
+
+  // 每次导入用新的字体族名，不然换字体不会生效
+  String? _customFamily;
+  String? get fontFamily => font == 'custom' ? _customFamily : font;
+
+  Future<void> _loadFont() async {
+    final f = File(await _fontPath());
+    if (!await f.exists()) return;
+    final name = 'user_${DateTime.now().millisecondsSinceEpoch}';
+    final bytes = await f.readAsBytes();
+    await (FontLoader(name)..addFont(Future.value(ByteData.view(bytes.buffer)))).load();
+    _customFamily = name;
+  }
+
+  Future<void> setFont(String? f) async {
+    font = f;
+    notifyListeners();
+    final sp = await SharedPreferences.getInstance();
+    f == null ? await sp.remove('font') : await sp.setString('font', f);
+  }
+
+  Future<void> importFont() async {
+    final res = await FilePicker.platform.pickFiles(type: FileType.any);
+    final src = res?.files.first.path;
+    if (src == null || !RegExp(r'\.(ttf|otf)$', caseSensitive: false).hasMatch(res!.files.first.name)) return;
+    await File(src).copy(await _fontPath());
+    await _loadFont();
+    await setFont('custom');
+  }
   Color? accent; // 按背景算出来的按钮颜色
 
   // 取背景的平均色调，调亮成适合按钮的颜色；接近黑白灰时用默认绿色
@@ -42,6 +81,7 @@ class BgPrefs extends ChangeNotifier {
         }
       } catch (_) {}
     }
+    _lum = base?.computeLuminance() ?? 0;
     final hsl = base == null ? null : HSLColor.fromColor(base);
     accent = hsl == null || hsl.saturation < 0.12 ? null : HSLColor.fromAHSL(1, hsl.hue, 0.6, 0.68).toColor();
     notifyListeners();
@@ -51,7 +91,10 @@ class BgPrefs extends ChangeNotifier {
     if (_loaded) return;
     _loaded = true;
     final sp = await SharedPreferences.getInstance();
+    await loadLang();
     color = sp.getInt('bg_color');
+    font = sp.getString('font');
+    if (font == 'custom') await _loadFont();
     final p = sp.getString('bg_image');
     if (p != null && File(p).existsSync()) image = p;
     dim = sp.getDouble('bg_dim') ?? 0.5;
@@ -95,20 +138,24 @@ class BackgroundLayer extends StatelessWidget {
       builder: (context, _) {
         final custom = b.color != null || b.image != null;
         final acc = b.accent ?? theme.colorScheme.primary;
-        final btn = ElevatedButton.styleFrom(backgroundColor: acc, foregroundColor: Colors.black);
+        // 按钮文字自动用黑或白
+        final btn = ElevatedButton.styleFrom(
+            backgroundColor: acc, foregroundColor: acc.computeLuminance() > 0.2 ? Colors.black : Colors.white);
+        final family = b.fontFamily;
         return Container(
           decoration: BoxDecoration(
-            color: b.color != null ? Color(b.color!) : theme.scaffoldBackgroundColor,
+            color: b.color != null ? Color.lerp(Color(b.color!), Colors.black, b.minDim) : theme.scaffoldBackgroundColor,
             image: b.image == null
                 ? null
                 : DecorationImage(
                     image: FileImage(File(b.image!)),
                     fit: BoxFit.cover,
-                    colorFilter: ColorFilter.mode(Colors.black.withOpacity(b.dim), BlendMode.darken),
+                    colorFilter: ColorFilter.mode(Colors.black.withOpacity(math.max(b.dim, b.minDim)), BlendMode.darken),
                   ),
           ),
           child: Theme(
-            data: custom
+            data: _withFont(
+                custom
                 ? theme.copyWith(
                     scaffoldBackgroundColor: Colors.transparent,
                     appBarTheme: theme.appBarTheme.copyWith(backgroundColor: Colors.transparent, scrolledUnderElevation: 0),
@@ -122,6 +169,7 @@ class BackgroundLayer extends StatelessWidget {
                         color: Color.alphaBlend(acc.withOpacity(0.12), theme.cardTheme.color ?? theme.cardColor).withOpacity(0.82)),
                   )
                 : theme,
+                family),
             child: child,
           ),
         );
@@ -129,6 +177,13 @@ class BackgroundLayer extends StatelessWidget {
     );
   }
 }
+
+ThemeData _withFont(ThemeData t, String? family) => family == null
+    ? t
+    : t.copyWith(
+        textTheme: t.textTheme.apply(fontFamily: family),
+        appBarTheme: t.appBarTheme.copyWith(titleTextStyle: t.appBarTheme.titleTextStyle?.copyWith(fontFamily: family)),
+      );
 
 class BackgroundCard extends StatelessWidget {
   const BackgroundCard({super.key});
@@ -189,6 +244,34 @@ class BackgroundCard extends StatelessWidget {
                   },
                 ),
               ],
+              const Divider(height: 28),
+              DropdownButtonFormField<String>(
+                key: ValueKey(appLang.value),
+                value: appLang.value,
+                decoration: const InputDecoration(labelText: '语言 / Language'),
+                items: const [
+                  DropdownMenuItem(value: 'zh', child: Text('中文')),
+                  DropdownMenuItem(value: 'en', child: Text('English')),
+                ],
+                onChanged: (v) => setLang(v ?? 'zh'),
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                key: ValueKey(b.font),
+                value: b.font ?? '',
+                decoration: InputDecoration(labelText: tr('字体')),
+                items: [
+                  const DropdownMenuItem(value: '', child: Text('默认')),
+                  for (final f in Platform.isWindows
+                      ? const {'Microsoft YaHei': '微软雅黑', 'DengXian': '等线', 'KaiTi': '楷体', 'SimSun': '宋体'}.entries
+                      : const {'serif': '衬线体', 'monospace': '等宽体'}.entries)
+                    DropdownMenuItem(value: f.key, child: Text(f.value, style: TextStyle(fontFamily: f.key))),
+                  if (b.font == 'custom') const DropdownMenuItem(value: 'custom', child: Text('导入的字体')),
+                ],
+                onChanged: (v) => b.setFont(v == '' ? null : v),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton(onPressed: b.importFont, child: const Text('导入字体文件（ttf / otf）')),
               TextButton(
                 onPressed: () {
                   b.color = null;
@@ -254,7 +337,7 @@ Future<int?> pickColor(BuildContext context, int start) {
                   TextField(
                     controller: text,
                     maxLength: 7,
-                    decoration: const InputDecoration(labelText: '颜色代码，例如 1E3A5F', prefixText: '# ', counterText: ''),
+                    decoration: InputDecoration(labelText: tr('颜色代码，例如 1E3A5F'), prefixText: '# ', counterText: ''),
                     onChanged: (v) {
                       final h = v.replaceAll('#', '').trim();
                       if (!RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(h)) return;

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'i18n.dart';
 import '../services/auth_storage.dart';
 import '../services/webdav_service.dart';
 import '../state/ledger_controller.dart';
@@ -247,18 +248,18 @@ class _AuthScreenState extends State<AuthScreen> {
                             const SizedBox(height: 14),
                             TextField(
                               controller: _userCtrl,
-                              decoration: const InputDecoration(
-                                labelText: '账号（用户名）',
-                                hintText: '例如：alice 或 my_ledger',
+                              decoration: InputDecoration(
+                                labelText: tr('账号（用户名）'),
+                                hintText: tr('例如：alice 或 my_ledger'),
                               ),
                             ),
                             if (_isReg) ...[
                               const SizedBox(height: 10),
                               TextField(
                                 controller: _nickCtrl,
-                                decoration: const InputDecoration(
-                                  labelText: '昵称 / 显示名（选填）',
-                                  hintText: '例如：我的账本',
+                                decoration: InputDecoration(
+                                  labelText: tr('昵称 / 显示名（选填）'),
+                                  hintText: tr('例如：我的账本'),
                                 ),
                               ),
                             ],
@@ -266,9 +267,9 @@ class _AuthScreenState extends State<AuthScreen> {
                             TextField(
                               controller: _passCtrl,
                               obscureText: true,
-                              decoration: const InputDecoration(
-                                labelText: '密码（同时作为云端加密密钥）',
-                                hintText: '至少 6 位',
+                              decoration: InputDecoration(
+                                labelText: tr('密码（同时作为云端加密密钥）'),
+                                hintText: tr('至少 6 位'),
                               ),
                               onSubmitted: (_) {
                                 if (!_isReg && !_busy) _submit();
@@ -279,9 +280,9 @@ class _AuthScreenState extends State<AuthScreen> {
                               TextField(
                                 controller: _pass2Ctrl,
                                 obscureText: true,
-                                decoration: const InputDecoration(
-                                  labelText: '确认密码',
-                                  hintText: '再输入一次密码',
+                                decoration: InputDecoration(
+                                  labelText: tr('确认密码'),
+                                  hintText: tr('再输入一次密码'),
                                 ),
                                 onSubmitted: (_) {
                                   if (!_busy) _submit();
@@ -305,8 +306,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                   const SizedBox(height: 8),
                                   TextField(
                                     controller: _cfgCtrl,
-                                    decoration: const InputDecoration(
-                                      labelText: '同步配置串（选填，SLCFG1: 开头）',
+                                    decoration: InputDecoration(
+                                      labelText: tr('同步配置串（选填，SLCFG1: 开头）'),
                                     ),
                                   ),
                                   Align(
@@ -318,8 +319,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                   ),
                                   TextField(
                                     controller: _wdUrlCtrl,
-                                    decoration: const InputDecoration(
-                                      labelText: 'WebDAV 目录地址',
+                                    decoration: InputDecoration(
+                                      labelText: tr('WebDAV 目录地址'),
                                       hintText: 'https://dav.jianguoyun.com/dav/smart-ledger/',
                                     ),
                                   ),
@@ -329,7 +330,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                       Expanded(
                                         child: TextField(
                                           controller: _wdUserCtrl,
-                                          decoration: const InputDecoration(labelText: 'WebDAV 账号'),
+                                          decoration: InputDecoration(labelText: tr('WebDAV 账号')),
                                         ),
                                       ),
                                       const SizedBox(width: 8),
@@ -337,7 +338,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                         child: TextField(
                                           controller: _wdPassCtrl,
                                           obscureText: true,
-                                          decoration: const InputDecoration(labelText: '应用密码'),
+                                          decoration: InputDecoration(labelText: tr('应用密码')),
                                         ),
                                       ),
                                     ],

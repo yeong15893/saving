@@ -1,5 +1,6 @@
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'i18n.dart';
 import '../models/ledger_models.dart';
 import '../state/ledger_controller.dart';
 import '../widgets/ledger_widgets.dart';

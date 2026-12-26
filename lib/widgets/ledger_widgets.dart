@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../ui/i18n.dart';
 import '../models/ledger_models.dart';
 import '../ui/theme.dart';
 import '../ui/background.dart';

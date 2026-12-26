@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'i18n.dart';
 import '../models/ledger_models.dart';
 import '../state/ledger_controller.dart';
 import '../widgets/ledger_widgets.dart';
@@ -474,7 +475,7 @@ class _AddTabState extends State<AddTab> {
                         onTap: _pickDate,
                         borderRadius: BorderRadius.circular(12),
                         child: InputDecorator(
-                          decoration: const InputDecoration(labelText: '日期'),
+                          decoration: InputDecoration(labelText: tr('日期')),
                           child: Text(_date, style: const TextStyle(fontSize: 15)),
                         ),
                       ),
@@ -484,7 +485,7 @@ class _AddTabState extends State<AddTab> {
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           value: _cat,
-                          decoration: const InputDecoration(labelText: '分类'),
+                          decoration: InputDecoration(labelText: tr('分类')),
                           dropdownColor: AppColors.card2,
                           items: cats
                               .map((x) => DropdownMenuItem(value: x, child: Row(mainAxisSize: MainAxisSize.min, children: [CatIcon(s.catEmoji(x), size: 14), const SizedBox(width: 6), Text(x)])))
@@ -498,7 +499,7 @@ class _AddTabState extends State<AddTab> {
                 const SizedBox(height: 10),
                 TextField(
                   controller: _noteCtrl,
-                  decoration: const InputDecoration(labelText: '详细', hintText: '例如：羽毛球、午饭'),
+                  decoration: InputDecoration(labelText: tr('详细'), hintText: tr('例如：羽毛球、午饭')),
                   onChanged: _updateSuggestions,
                 ),
                 if (_sugs.isNotEmpty) ...[
@@ -529,7 +530,7 @@ class _AddTabState extends State<AddTab> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         value: _type,
-                        decoration: const InputDecoration(labelText: '收支类型'),
+                        decoration: InputDecoration(labelText: tr('收支类型')),
                         dropdownColor: AppColors.card2,
                         items: const [
                           DropdownMenuItem(value: 'out', child: Text('支出')),
@@ -554,7 +555,7 @@ class _AddTabState extends State<AddTab> {
                       child: TextField(
                         controller: _amtCtrl,
                         keyboardType: TextInputType.text,
-                        decoration: const InputDecoration(labelText: '金额（支持算式）', hintText: '0.00'),
+                        decoration: InputDecoration(labelText: tr('金额（支持算式）'), hintText: '0.00'),
                         onSubmitted: (_) => _save(),
                       ),
                     ),
@@ -564,7 +565,7 @@ class _AddTabState extends State<AddTab> {
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     value: _acct2,
-                    decoration: const InputDecoration(labelText: '转入账户（钱转到哪里）'),
+                    decoration: InputDecoration(labelText: tr('转入账户（钱转到哪里）')),
                     dropdownColor: AppColors.card2,
                     items: accts.map((a) => DropdownMenuItem(value: a, child: Text(a))).toList(),
                     onChanged: (v) => setState(() => _acct2 = v),

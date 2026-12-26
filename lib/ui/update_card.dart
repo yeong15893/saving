@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'i18n.dart';
 import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
@@ -62,6 +63,7 @@ class _UpdateCardState extends State<UpdateCard> {
         'Wait-Process -Id $pid -ErrorAction SilentlyContinue\n'
         r'Get-Process smart_ledger -ErrorAction SilentlyContinue | Stop-Process -Force' '\n'
         r"$ErrorActionPreference = 'Stop'" '\n'
+        'Start-Transcript -Path ${q('$tmp\\ledger_update.log')} -Force\n'
         r'$ok = $false' '\n'
         r'foreach ($i in 1..10) {' '\n'
         r'  Start-Sleep -Seconds 1' '\n'
@@ -70,7 +72,8 @@ class _UpdateCardState extends State<UpdateCard> {
         '}\n'
         r'if (-not $ok) { Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show("更新失败：$err") }' '\n'
         'Start-Process -FilePath ${q(exe)}\n');
-    await Process.start('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script.path],
+    // 直接 detached 启动 PowerShell 可能不会执行，改用 cmd 的 start 开新窗口
+    await Process.start('cmd', ['/c', 'start', '', '/min', 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script.path],
         mode: ProcessStartMode.detached);
     exit(0);
   }

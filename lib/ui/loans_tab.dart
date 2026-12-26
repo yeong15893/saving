@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'i18n.dart';
 import '../models/ledger_models.dart';
 import '../state/ledger_controller.dart';
 import '../widgets/ledger_widgets.dart';
@@ -71,11 +72,11 @@ class _LoansTabState extends State<LoansTab> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(controller: whoC, decoration: const InputDecoration(labelText: '对方名字')),
+                TextField(controller: whoC, decoration: InputDecoration(labelText: tr('对方名字'))),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: dir,
-                  decoration: const InputDecoration(labelText: '类型'),
+                  decoration: InputDecoration(labelText: tr('类型')),
                   items: const [
                     DropdownMenuItem(value: 'out', child: Text('我借出（别人欠我）')),
                     DropdownMenuItem(value: 'in', child: Text('我借入（我欠别人）')),
@@ -91,12 +92,12 @@ class _LoansTabState extends State<LoansTab> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: acct,
-                  decoration: const InputDecoration(labelText: '账户'),
+                  decoration: InputDecoration(labelText: tr('账户')),
                   items: accts.map((a) => DropdownMenuItem(value: a, child: Text(a))).toList(),
                   onChanged: (v) => setS(() => acct = v ?? acct),
                 ),
                 const SizedBox(height: 8),
-                TextField(controller: dateC, decoration: const InputDecoration(labelText: '日期 (YYYY-MM-DD)')),
+                TextField(controller: dateC, decoration: InputDecoration(labelText: tr('日期 (YYYY-MM-DD)'))),
               ],
             ),
           ),
@@ -152,12 +153,12 @@ class _LoansTabState extends State<LoansTab> {
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 value: acct,
-                decoration: const InputDecoration(labelText: '账户'),
+                decoration: InputDecoration(labelText: tr('账户')),
                 items: accts.map((a) => DropdownMenuItem(value: a, child: Text(a))).toList(),
                 onChanged: (v) => setS(() => acct = v ?? acct),
               ),
               const SizedBox(height: 8),
-              TextField(controller: dateC, decoration: const InputDecoration(labelText: '日期 (YYYY-MM-DD)')),
+              TextField(controller: dateC, decoration: InputDecoration(labelText: tr('日期 (YYYY-MM-DD)'))),
             ],
           ),
           actions: [

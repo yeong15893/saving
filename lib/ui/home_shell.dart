@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'i18n.dart';
 import '../state/ledger_controller.dart';
 import 'add_tab.dart';
 import 'list_tab.dart';

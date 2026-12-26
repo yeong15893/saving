@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'i18n.dart';
 
 const kIconChoices = <String, IconData>{
   'food': Icons.restaurant, 'drink': Icons.local_cafe, 'bus': Icons.directions_bus, 'car': Icons.directions_car,

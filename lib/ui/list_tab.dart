@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'i18n.dart';
 import '../models/ledger_models.dart';
 import '../state/ledger_controller.dart';
 import '../widgets/ledger_widgets.dart';
@@ -93,22 +94,22 @@ class _ListTabState extends State<ListTab> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextField(controller: dC, decoration: const InputDecoration(labelText: '日期 (YYYY-MM-DD)')),
+                  TextField(controller: dC, decoration: InputDecoration(labelText: tr('日期 (YYYY-MM-DD)'))),
                   const SizedBox(height: 8),
-                  TextField(controller: nC, decoration: const InputDecoration(labelText: '详细')),
+                  TextField(controller: nC, decoration: InputDecoration(labelText: tr('详细'))),
                   const SizedBox(height: 8),
                   TextField(controller: mC, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: '金额（${c.cur}）')),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     value: aFrom,
-                    decoration: const InputDecoration(labelText: '转出账户'),
+                    decoration: InputDecoration(labelText: tr('转出账户')),
                     items: accts.map((a) => DropdownMenuItem(value: a, child: Text(a))).toList(),
                     onChanged: (v) => setS(() => aFrom = v ?? aFrom),
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     value: aTo,
-                    decoration: const InputDecoration(labelText: '转入账户'),
+                    decoration: InputDecoration(labelText: tr('转入账户')),
                     items: accts.map((a) => DropdownMenuItem(value: a, child: Text(a))).toList(),
                     onChanged: (v) => setS(() => aTo = v ?? aTo),
                   ),
@@ -156,21 +157,21 @@ class _ListTabState extends State<ListTab> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(controller: dC, decoration: const InputDecoration(labelText: '日期 (YYYY-MM-DD)')),
+                TextField(controller: dC, decoration: InputDecoration(labelText: tr('日期 (YYYY-MM-DD)'))),
                 const SizedBox(height: 8),
-                TextField(controller: nC, decoration: const InputDecoration(labelText: '详细')),
+                TextField(controller: nC, decoration: InputDecoration(labelText: tr('详细'))),
                 if ((e.l ?? '').isEmpty) ...[
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     value: selCat,
-                    decoration: const InputDecoration(labelText: '分类'),
+                    decoration: InputDecoration(labelText: tr('分类')),
                     items: cats.map((x) => DropdownMenuItem(value: x, child: Text(x))).toList(),
                     onChanged: (v) => setS(() => selCat = v ?? selCat),
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     value: selType,
-                    decoration: const InputDecoration(labelText: '收入还是支出'),
+                    decoration: InputDecoration(labelText: tr('收入还是支出')),
                     items: const [
                       DropdownMenuItem(value: 'out', child: Text('支出')),
                       DropdownMenuItem(value: 'in', child: Text('收入')),
@@ -181,7 +182,7 @@ class _ListTabState extends State<ListTab> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: selAcct,
-                  decoration: const InputDecoration(labelText: '账户'),
+                  decoration: InputDecoration(labelText: tr('账户')),
                   items: accts.map((a) => DropdownMenuItem(value: a, child: Text(a))).toList(),
                   onChanged: (v) => setS(() => selAcct = v ?? selAcct),
                 ),
@@ -276,9 +277,9 @@ class _ListTabState extends State<ListTab> {
       children: [
         TextField(
           controller: _searchCtrl,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             prefixIcon: Icon(Icons.search_rounded, color: AppColors.mut),
-            hintText: '搜索标题、分类、金额',
+            hintText: tr('搜索标题、分类、金额'),
           ),
           onChanged: (_) => setState(() {}),
         ),
